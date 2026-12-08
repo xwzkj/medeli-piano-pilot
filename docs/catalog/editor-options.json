@@ -1,0 +1,9 @@
+{
+  "source": "classes.dex / com.medeli.sppiano.manager.ConstantValues",
+  "indexing_zh": "下列数组按从 0 开始的代码取值。能力表决定当前设备可选的代码；中文和英文均保留应用原文。",
+  "temperament": {"config_key": "V_SCALE_TYPE", "en": ["Equal Temp", "Just Major", "Just Minor", "Pythagorean", "Meantone", "Not Available"], "zh": ["十二平均律", "纯律大调", "纯律小调", "Pythagorean", "Meantone", "Not Available"]},
+  "touch_curve": {"config_key": "V_TOUCH_CURVE", "en": ["Fix", "Soft 2", "Soft 1", "Normal", "Hard 1", "Hard 2"], "zh": ["固定", "柔和2", "柔和1", "普通", "大力度1", "大力度2"]},
+  "lid": {"config_key": "V_LID_EFFECT", "en": ["Close", "Not Available", "1/4 Open", "2/4 Open", "Not Available", "3/4 Open", "Full Open"], "zh": ["全关", "Not Available", "1/4 开", "2/4 开", "Not Available", "3/4 开", "全开"]},
+  "voice2_mode": {"0": "Split", "1": "Off", "2": "Layer"},
+  "led_brightness": {"en": ["Off", "Gentle", "Standard"], "zh": ["关闭", "柔和", "标准"]}
+}

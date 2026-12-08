@@ -1,0 +1,26 @@
+id,group,group_en,group_zh,name_en,name_zh
+1,VOC_GRP00,Piano,钢琴,German Grand,德国三角钢琴
+2,VOC_GRP00,Piano,钢琴,Bright German Grand,明亮德国三角钢琴
+3,VOC_GRP00,Piano,钢琴,Japanese Grand,日本三角钢琴
+4,VOC_GRP00,Piano,钢琴,Warm Grand,温暖三角钢琴
+5,VOC_GRP00,Piano,钢琴,Electric Grand,三角电钢琴
+6,VOC_GRP01,EP,电钢琴,Vintage EP,复古电钢琴
+7,VOC_GRP01,EP,电钢琴,Warm EP,温暖电钢琴
+8,VOC_GRP01,EP,电钢琴,Reed EP,簧管电钢琴
+9,VOC_GRP01,EP,电钢琴,Dark EP,黯淡电钢琴
+10,VOC_GRP01,EP,电钢琴,FM EP,FM电钢琴
+11,VOC_GRP02,Keyboard,键盘乐器,Clavinet,击弦古钢琴
+12,VOC_GRP02,Keyboard,键盘乐器,Harpsichord,拨弦古钢琴
+13,VOC_GRP02,Keyboard,键盘乐器,Tonewheel Organ,拉杆风琴
+14,VOC_GRP02,Keyboard,键盘乐器,Classic Organ,经典风琴
+15,VOC_GRP02,Keyboard,键盘乐器,Church Organ,教堂风琴
+16,VOC_GRP03,Synth,合成,Synth Pad,合成垫
+17,VOC_GRP03,Synth,合成,Strings,弦乐
+18,VOC_GRP03,Synth,合成,Choir,合唱
+19,VOC_GRP03,Synth,合成,Square Lead,方波
+20,VOC_GRP03,Synth,合成,Saw Lead,锯齿波
+21,VOC_GRP04,Other,其他,Bell,钟
+22,VOC_GRP04,Other,其他,Celesta,钢片琴
+23,VOC_GRP04,Other,其他,Nylon Guitar,尼龙吉它
+24,VOC_GRP04,Other,其他,Electric Bass,电贝司
+25,VOC_GRP04,Other,其他,Acoustic Bass,原声贝司

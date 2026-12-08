@@ -1,0 +1,51 @@
+id,group,group_en,group_zh,name_en,name_zh
+1,STY_GRP00,8BEAT&16BEAT,8拍和16拍,8Beat Pop 1,8拍流行 1
+2,STY_GRP00,8BEAT&16BEAT,8拍和16拍,Rhythm&8Beat 1,节奏与8拍 1
+3,STY_GRP00,8BEAT&16BEAT,8拍和16拍,Sweet 8Beat,甜蜜8拍
+4,STY_GRP00,8BEAT&16BEAT,8拍和16拍,16Beat Pop 1,16拍流行 1
+5,STY_GRP01,ROCK,摇滚,Rock,摇滚
+6,STY_GRP01,ROCK,摇滚,Ska,斯嘉舞曲
+7,STY_GRP01,ROCK,摇滚,Slow Rock,慢摇滚
+8,STY_GRP01,ROCK,摇滚,70's Rock&Roll,70年代摇滚
+9,STY_GRP01,ROCK,摇滚,Rock&Roll 1,摇滚乐 1
+10,STY_GRP02,POP&BALLAD,流行和民谣,Sweet Ballad,甜美叙事曲
+11,STY_GRP02,POP&BALLAD,流行和民谣,6/8 Soul Pop,6/8拍叙事曲
+12,STY_GRP02,POP&BALLAD,流行和民谣,Fusion Shuffle,融合滑步舞
+13,STY_GRP02,POP&BALLAD,流行和民谣,Natural Ballad,自然叙事曲
+14,STY_GRP02,POP&BALLAD,流行和民谣,Folk Ballad,民谣摇滚
+15,STY_GRP03,BALLROOM,舞厅,Tango 1,探戈 1
+16,STY_GRP03,BALLROOM,舞厅,Slow Waltz 1,慢华尔兹 1
+17,STY_GRP03,BALLROOM,舞厅,Cha Cha 1,恰恰 1
+18,STY_GRP03,BALLROOM,舞厅,Rumba 1,伦巴 1
+19,STY_GRP03,BALLROOM,舞厅,Samba 1,桑巴 1
+20,STY_GRP04,DANCE,舞曲,Techno 1,科技舞曲 1
+21,STY_GRP04,DANCE,舞曲,Hip Hop 1,嘻哈 1
+22,STY_GRP04,DANCE,舞曲,Down Beat,节拍舞曲
+23,STY_GRP04,DANCE,舞曲,Disco,迪斯科
+24,STY_GRP05,SOUL&FUNK,灵魂乐与芬克,Funk 1,芬克 1
+25,STY_GRP05,SOUL&FUNK,灵魂乐与芬克,Gospel,福音
+26,STY_GRP05,SOUL&FUNK,灵魂乐与芬克,Cool Funky,冷芬克
+27,STY_GRP06,SWING&JAZZ,摇摆和爵士,Swing,摇摆舞
+28,STY_GRP06,SWING&JAZZ,摇摆和爵士,Acid Jazz,酸爵士
+29,STY_GRP07,COUNTRY,乡村乐,Country Pop 1,乡村流行 1
+30,STY_GRP07,COUNTRY,乡村乐,Bluegrass 1,蓝草 1
+31,STY_GRP07,COUNTRY,乡村乐,Country Quick Steps,乡村快步舞
+32,STY_GRP07,COUNTRY,乡村乐,Country Folk,乡村民谣
+33,STY_GRP08,LATIN&LATIN DANCE,拉丁和拉丁舞曲,Bossa Nova,波萨诺瓦
+34,STY_GRP08,LATIN&LATIN DANCE,拉丁和拉丁舞曲,Latin,拉丁
+35,STY_GRP08,LATIN&LATIN DANCE,拉丁和拉丁舞曲,Mambo,曼波舞
+36,STY_GRP09,WALTZ&TRADITIONAL,华尔兹和传统音乐,Waltz,华尔兹
+37,STY_GRP09,WALTZ&TRADITIONAL,华尔兹和传统音乐,Vienna Waltz,维也纳华尔兹
+38,STY_GRP09,WALTZ&TRADITIONAL,华尔兹和传统音乐,Polka,波尔卡
+39,STY_GRP09,WALTZ&TRADITIONAL,华尔兹和传统音乐,6/8 March,6/8拍进行曲
+40,STY_GRP09,WALTZ&TRADITIONAL,华尔兹和传统音乐,March,进行曲
+41,STY_GRP10,NEW CLICK,新建节拍器,10/8 Beat,10/8拍
+42,STY_GRP10,NEW CLICK,新建节拍器,2/4 Beat,2/4拍
+43,STY_GRP10,NEW CLICK,新建节拍器,3/4 Beat,3/4拍
+44,STY_GRP10,NEW CLICK,新建节拍器,3/8 Beat,3/8拍
+45,STY_GRP10,NEW CLICK,新建节拍器,4/4 Beat,4/4拍
+46,STY_GRP10,NEW CLICK,新建节拍器,5/4 Beat,5/4拍
+47,STY_GRP10,NEW CLICK,新建节拍器,5/8 Beat,5/8拍
+48,STY_GRP10,NEW CLICK,新建节拍器,6/8 Beat,6/8拍
+49,STY_GRP10,NEW CLICK,新建节拍器,7/8 Beat,7/8拍
+50,STY_GRP10,NEW CLICK,新建节拍器,9/8 Beat,9/8拍

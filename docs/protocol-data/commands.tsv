@@ -1,0 +1,76 @@
+tx_main_hex	rx_main_hex	sub_hex	function	payload	evidence
+00	40	06	首次连接	TX 55 79；RX 名称与设备标识后缀	VoiceEditActivity; RemoteManager
+00	-	07	断开	55 79	sendDisconnect
+01	-	02	请求序列号	空	sendGetSerialNum
+01	-	06	测试连接	55 79	sendConnect
+01	-	08	测试心跳	55 79	sendHeartbeat
+00	40	08	心跳	TX 55 79；RX 63 36	MainActivity; RemoteManager
+00	-	09	同步完成通知	33 69	MainActivity
+01	41	11	参数快照	TX 空；RX 见正文	MainActivity; parseRealTimeParam
+01	41	12	运行状态	TX 空；RX 见正文	MainActivity; RemoteManager
+-	41	13	录音状态	00 停止，10/11 录音	RemoteManager
+-	41	14	Twinova	开关	RemoteManager
+01	41	20	表长度清单	TX 空；RX 5 个四半字节长度及两半字节和	RemoteManager
+-	41	28	扩展表长度清单	长度乘 2；可加 5 个表校验及两半字节和	RemoteManager
+01	41	21	配置表	TX 00 请求、10 确认、11 重传；RX 数据段	getFirmWareConfig; handleBigData
+01	41	22	音色表	TX 00 请求、10 确认、11 重传；RX 数据段	getFirmWareConfig; handleBigData
+01	41	23	节奏表	TX 00 请求、10 确认、11 重传；RX 数据段	getFirmWareConfig; handleBigData
+01	41	24	歌曲表	TX 00 请求、10 确认、11 重传；RX 数据段	getFirmWareConfig; handleBigData
+01	41	26	歌曲速度表	TX 00 请求、10 确认、11 重传；RX 数据段	getFirmWareConfig; handleBigData
+-	41	29	扩展配置表	数据段	handleBigData
+-	41	2A	扩展音色表	数据段	handleBigData
+-	41	2B	扩展节奏表	数据段	handleBigData
+-	41	2C	扩展歌曲表	数据段	handleBigData
+-	41	2E	扩展歌曲速度表	数据段	handleBigData
+-	41	30	大数据结束	4 个半字节高位在前	RemoteManager
+-	42	00	节奏页面	开关	RemoteManager
+02	-	01	离开节奏页	目标 03/04/05	sendRhythmLeave
+02	42	10	节奏启停	开关	sendRhythmStart
+02	42	11	节奏编号	U14	sendRhythmStyle
+02	42	12	节奏速度	U14 BPM	sendRhythmTempo
+-	42	13	节奏拍	低半字节	RemoteManager
+-	42	14	节奏附加字段	读两字节，无后续事件	RemoteManager
+-	42	15	节奏小节	U7	RemoteManager
+02	42	20	节奏音量	U7 档，显示乘 10	RhythmPlayFragment
+-	43	00	音色页面	开关	RemoteManager
+03	43	10	选音色	声部 U7、组 U7、编号 U14	sendEditVoiceNumber
+03	43	11	分键	开关	sendEditSplit
+03	43	12	叠音	开关	sendEditLayer
+03	43	13	分键点	音符 U7	sendEditSplitPoint
+-	43	14	分键声部音色	组 U7、编号 U14、组 U7、编号 U14	RemoteManager
+-	43	15	叠音声部音色	组 U7、编号 U14、组 U7、编号 U14	RemoteManager
+03	43	20	主调音	U14，0.1 Hz	sendEditTuning
+03	43	21	叠音八度	U7 档	sendEditLayerOctave
+03	43	22	分键八度	U7 档	sendEditSplitOctave
+03	43	23	叠音音量	U7	sendEditLayerVolume
+03	43	24	分键音量	U7	sendEditSplitVolume
+03	43	25	移调	半音数加 12	sendGlobalTranspose
+03	43	26	触键曲线	界面 TX 触键值、曲线号；RX 取第二字节	VoiceEditActivity
+03	43	27	音律	类型左移 4 位或根音	VoiceEditActivity
+03	43	30	弦共鸣	U7	sendEditStringResonance
+03	43	31	制音器共鸣	U7	sendEditDamperResonance
+03	43	32	制音器噪声	U7	sendEditDamperNoise
+03	43	33	琴槌噪声	U7	sendEditHammerNoise
+03	43	34	琴盖	00/03/06	sendEditLid
+03	43	35	混响类型	界面枚举 01 至 08	VoiceEditActivity
+03	43	36	混响深度	U7	VoiceEditActivity
+03	43	37	合唱类型	界面枚举 00 至 07	VoiceEditActivity
+03	43	38	合唱深度	U7	VoiceEditActivity
+04	-	00	收藏页面	开关	sendFavEnter
+04	-	09	离开收藏页	目标 02/03/05	sendFavLeave
+04	-	10	应用收藏	33 字节，见正文	sendFavouriteData
+-	44	*	收藏反馈	首字节 01 成功，其余失败；忽略子命令	RemoteManager
+-	45	00	歌曲页面	开关	RemoteManager
+05	-	01	离开歌曲页	目标 02/03/04	sendSongLeave
+05	45	10	歌曲启停	开关	sendSongPlayStop
+05	45	11	歌曲编号	U14	sendSongNumber
+05	45	12	歌曲速度	U14 BPM	sendSongTempo
+-	45	13	歌曲拍	低半字节送 DATA1，高半字节送 DATA2	RemoteManager
+-	45	14	歌曲小节	U14	RemoteManager
+-	45	15	歌曲预备小节	U14	RemoteManager
+-	45	16	歌曲拍数	U7	RemoteManager
+05	45	18	播放位置	U28 tick	MainSong2Fragment
+05	45	20	歌曲音量	U7 档，显示乘 10	sendSongVolum
+05	-	21	进度适配方法	固定 01；忽略实参	sendSongProgress
+06	46	02	本地控制	开关	sendGlobalLocal
+06	46	03	LED 设置	主题、亮度，各一字节	sendLedTheme

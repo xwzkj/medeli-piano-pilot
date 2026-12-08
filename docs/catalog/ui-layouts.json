@@ -1,0 +1,3956 @@
+{
+  "activity_bluetooth": {
+    "path": "res/X5.xml",
+    "views": [
+      {
+        "view": "RelativeLayout",
+        "parent": null
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "id": "id/ll_top"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_header_back",
+        "src": "mipmap/back_gradient"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "text": "string/device_connection"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/connect_tip",
+        "src": "mipmap/connect_tip"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "id": "id/ll_ble_refresh",
+        "background": "drawable/round_rect_tap"
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/iv_roate",
+        "src": "mipmap/ble_refresh"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "textColor": "color/main_background",
+        "text": "string/refresh"
+      },
+      {
+        "view": "ListView",
+        "parent": 0,
+        "id": "id/lv_bluetooth"
+      }
+    ]
+  },
+  "activity_connect_guide": {
+    "path": "res/I0.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "id": "id/ll_top"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_header_back",
+        "src": "mipmap/back_gradient"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "text": "string/main_guide"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_bluetooth",
+        "visibility": 1,
+        "src": "mipmap/back_gradient"
+      },
+      {
+        "view": "ScrollView",
+        "parent": 0,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/guide_image"
+      }
+    ]
+  },
+  "activity_log_off": {
+    "path": "res/UT.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include5",
+        "layout": "layout/include_appbar"
+      },
+      {
+        "view": "android.support.v7.widget.RecyclerView",
+        "parent": 0,
+        "id": "id/logoffRecyclerView",
+        "background": "color/white"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include6",
+        "layout": "layout/layout_logoff_button"
+      }
+    ]
+  },
+  "activity_main": {
+    "path": "res/v9.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_main_content"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "id": "id/ll_main_footer"
+      },
+      {
+        "view": "View",
+        "parent": 2,
+        "background": "color/separator_line_color"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 2,
+        "orientation": 0
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 1,
+        "id": "id/ll_rhythm"
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/iv_rhythm",
+        "src": "mipmap/main_rhythm_no"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/tv_rhythm",
+        "text": "string/main_rhythm"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 1,
+        "id": "id/ll_edit"
+      },
+      {
+        "view": "ImageView",
+        "parent": 8,
+        "id": "id/iv_edit",
+        "src": "mipmap/main_edit_no"
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "id": "id/tv_edit",
+        "text": "string/main_edit"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 1,
+        "id": "id/ll_favourite"
+      },
+      {
+        "view": "ImageView",
+        "parent": 11,
+        "id": "id/iv_favourite",
+        "src": "mipmap/main_favourite_no"
+      },
+      {
+        "view": "TextView",
+        "parent": 11,
+        "id": "id/tv_favourite",
+        "text": "string/main_favourite"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 1,
+        "id": "id/ll_song"
+      },
+      {
+        "view": "ImageView",
+        "parent": 14,
+        "id": "id/iv_song",
+        "src": "mipmap/main_song_no"
+      },
+      {
+        "view": "TextView",
+        "parent": 14,
+        "id": "id/tv_song",
+        "text": "string/main_song"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 1,
+        "id": "id/ll_setting"
+      },
+      {
+        "view": "ImageView",
+        "parent": 17,
+        "id": "id/iv_setting",
+        "src": "mipmap/main_setting_no"
+      },
+      {
+        "view": "TextView",
+        "parent": 17,
+        "id": "id/tv_setting",
+        "text": "string/main_setting"
+      }
+    ]
+  },
+  "activity_permission": {
+    "path": "res/bu.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include3",
+        "layout": "layout/include_appbar"
+      },
+      {
+        "view": "android.support.v7.widget.RecyclerView",
+        "parent": 0,
+        "id": "id/recyclerView"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include4",
+        "layout": "layout/layout_permission_skip"
+      }
+    ]
+  },
+  "activity_security": {
+    "path": "res/bj.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include",
+        "layout": "layout/include_appbar"
+      },
+      {
+        "view": "android.support.v7.widget.RecyclerView",
+        "parent": 0,
+        "id": "id/recyclerView"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/deleteAccount",
+        "text": "string/log_off"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/grey_font",
+        "id": "id/contactTel",
+        "text": "string/contact_tel"
+      }
+    ]
+  },
+  "activity_share_information": {
+    "path": "res/28.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include",
+        "layout": "layout/include_appbar"
+      },
+      {
+        "view": "android.support.v4.widget.NestedScrollView",
+        "parent": 0
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 2,
+        "orientation": 1,
+        "background": "color/white"
+      },
+      {
+        "view": "TextView",
+        "parent": 3,
+        "id": "id/tv_tip"
+      },
+      {
+        "view": "android.support.v7.widget.RecyclerView",
+        "parent": 3,
+        "id": "id/shareRecyclerView"
+      }
+    ]
+  },
+  "activity_splash": {
+    "path": "res/Sp.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view",
+        "background": "color/black"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": "color/white"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/imageView_splash_piano",
+        "src": "mipmap/splash_en"
+      },
+      {
+        "view": "Button",
+        "parent": 0,
+        "textColor": "color/white",
+        "id": "id/ad_timer",
+        "background": "drawable/skip_button_shape",
+        "visibility": 2,
+        "text": "跳过 5 s"
+      }
+    ]
+  },
+  "activity_splash_cn": {
+    "path": "res/h2.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/imageView_splash_piano",
+        "background": "mipmap/splash_cn"
+      },
+      {
+        "view": "Button",
+        "parent": 0,
+        "textColor": "color/white",
+        "id": "id/ad_timer",
+        "background": "drawable/skip_button_shape",
+        "visibility": 2,
+        "text": "跳过 5 s"
+      }
+    ]
+  },
+  "activity_test": {
+    "path": "res/rC.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "com.medeli.sppiano.views.MyScrollView",
+        "parent": 0,
+        "orientation": 0,
+        "id": "id/mysv_view",
+        "visibility": 2
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "id": "id/tv_no_1",
+        "background": 4288282623,
+        "text": "1"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4288252159,
+        "text": "2"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4283826175,
+        "text": "3"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4288282487,
+        "text": "4"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4281550079,
+        "text": "5"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4289353028,
+        "text": "6"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4278190080,
+        "background": 4282694604,
+        "text": "7"
+      },
+      {
+        "view": "com.medeli.sppiano.views.MyToggleButton",
+        "parent": 0,
+        "id": "id/toggle_bt"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_change",
+        "text": "改变Toggle"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_crop",
+        "text": "切割图片"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "background": 4294919168,
+        "src": "mipmap/favourite_card1"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_crop",
+        "background": 4294936576
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_play",
+        "background": 4288282623,
+        "text": "播放MIDI"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_stop",
+        "background": 4288256511,
+        "text": "停止播放"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_send_code",
+        "text": "测试发码"
+      }
+    ]
+  },
+  "activity_voice1_edit": {
+    "path": "res/6K.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4281545523,
+        "id": "id/tv_title",
+        "text": "string/voice_1_edit"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/tv_voice_name",
+        "text": "voic_name"
+      },
+      {
+        "view": "ScrollView",
+        "parent": 0
+      },
+      {
+        "view": "include",
+        "parent": 4,
+        "layout": "layout/item_voice1_content"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "ImageView",
+        "parent": 6,
+        "id": "id/iv_go_back",
+        "src": "mipmap/list_go_back"
+      }
+    ]
+  },
+  "activity_voice2_edit": {
+    "path": "res/1L.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4281545523,
+        "id": "id/tv_title",
+        "text": "string/voice_2_edit"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/tv_voice_name",
+        "text": "voic_name"
+      },
+      {
+        "view": "ScrollView",
+        "parent": 0,
+        "id": "id/sv_view"
+      },
+      {
+        "view": "include",
+        "parent": 4,
+        "layout": "layout/item_voice2_content"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "ImageView",
+        "parent": 6,
+        "id": "id/iv_go_back",
+        "src": "mipmap/list_go_back"
+      }
+    ]
+  },
+  "activity_webview": {
+    "path": "res/Ph.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include2",
+        "layout": "layout/include_appbar"
+      },
+      {
+        "view": "WebView",
+        "parent": 0,
+        "id": "id/webview"
+      }
+    ]
+  },
+  "dialog_ble_fail": {
+    "path": "res/33.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/img_close",
+        "src": "mipmap/close"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/black",
+        "id": "id/textView3",
+        "text": "string/connect_fail"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/imageView",
+        "src": "mipmap/ble_connect_fail",
+        "contentDescription": "0x0"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/textView4",
+        "text": "string/bluetooth_check"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/textView5",
+        "text": "string/bluetooth_check_tip1"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "text": "string/bluetooth_check_tip2"
+      }
+    ]
+  },
+  "dialog_edit_chorus": {
+    "path": "res/in.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "TITLE"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4294923605
+      },
+      {
+        "view": "RadioGroup",
+        "parent": 0,
+        "orientation": 0,
+        "id": "id/radioGroup_chorus"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_0",
+        "checked": 4294967295,
+        "text": "Chorus 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_1",
+        "checked": 4294967295,
+        "text": "Chorus 2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_2",
+        "checked": 4294967295,
+        "text": "GM Chorus 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_3",
+        "checked": 4294967295,
+        "text": "GM Chorus2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_4",
+        "checked": 4294967295,
+        "text": "Flanger 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_5",
+        "checked": 4294967295,
+        "text": "Flanger 2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_6",
+        "checked": 4294967295,
+        "text": "Rotary 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_chorus_7",
+        "checked": 4294967295,
+        "text": "Rotary 2"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": "color/separator_line_color"
+      },
+      {
+        "view": "ListView",
+        "parent": 0,
+        "id": "id/lv_params"
+      }
+    ]
+  },
+  "dialog_edit_reverb": {
+    "path": "res/vt.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "TITLE"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4294923605
+      },
+      {
+        "view": "RadioGroup",
+        "parent": 0,
+        "orientation": 0,
+        "id": "id/radioGroup_reverb"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_1",
+        "text": "Room 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_2",
+        "text": "Room 2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_3",
+        "text": "Room 3"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_4",
+        "text": "Hall 1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_5",
+        "text": "Hall 2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_6",
+        "text": "Church"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_7",
+        "text": "Hall 3"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_reverb_8",
+        "text": "Garage"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": "color/separator_line_color"
+      },
+      {
+        "view": "ListView",
+        "parent": 0,
+        "id": "id/lv_params"
+      }
+    ]
+  },
+  "dialog_edit_slider": {
+    "path": "res/cC.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "TITLE"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "com.medeli.sppiano.views.ScaleSliderView",
+        "parent": 0,
+        "id": "id/ssv_view"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294923605,
+        "id": "id/tv_ok",
+        "text": "OK"
+      }
+    ]
+  },
+  "dialog_edit_temperament": {
+    "path": "res/qJ.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "TITLE"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4294923605
+      },
+      {
+        "view": "ListView",
+        "parent": 0,
+        "id": "id/lv_params"
+      }
+    ]
+  },
+  "dialog_fullscreen": {
+    "path": "res/m8.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": 2147483648
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "0x106000b",
+        "id": "id/text_view"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "0x106000b",
+        "id": "id/text_view_desc"
+      }
+    ]
+  },
+  "dialog_left_right": {
+    "path": "res/qX.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": " "
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/tv_content",
+        "text": "Content-Content-Content-Content-Content-\nContent-Content-Content-Content-Content"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "id": "id/tv_left",
+        "text": "LEFT"
+      },
+      {
+        "view": "View",
+        "parent": 6,
+        "background": 4292730333
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "id": "id/tv_right",
+        "text": "RIGHT"
+      }
+    ]
+  },
+  "dialog_loading": {
+    "path": "res/xb.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "drawable/round_rect_white_5"
+      },
+      {
+        "view": "ProgressBar",
+        "parent": 1
+      }
+    ]
+  },
+  "dialog_privacy_service": {
+    "path": "res/CY.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/dialog_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4281545523,
+        "id": "id/dialog_splash_title",
+        "text": "string/dialog_privacy_title"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/splash_dialog_message",
+        "text": "string/dialog_privacy_message"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_divideLine",
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "id": "id/splash_dialog_negative_button",
+        "text": "string/dialog_privacy_negative_button"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "textColor": 4281365238,
+        "id": "id/splash_dialog_positive_button",
+        "text": "string/dialog_privacy_positive_button"
+      }
+    ]
+  },
+  "dialog_privacy_web": {
+    "path": "res/uE.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/dialog_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4281545523,
+        "id": "id/dialog_splash_title",
+        "text": "string/dialog_privacy_title"
+      },
+      {
+        "view": "WebView",
+        "parent": 0,
+        "id": "id/splash_dialog_webview"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_divideLine",
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "id": "id/splash_dialog_negative_button",
+        "text": "string/dialog_privacy_negative_button"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "textColor": 4281365238,
+        "id": "id/splash_dialog_positive_button",
+        "text": "string/dialog_privacy_positive_button"
+      }
+    ]
+  },
+  "dialog_rename": {
+    "path": "res/xv.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/textView_enterName_title"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "EditText",
+        "parent": 4,
+        "id": "id/et_new_name",
+        "background": "0x0"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_line",
+        "background": 4292730333
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_ok",
+        "text": "string/txid_dialog_ok"
+      }
+    ]
+  },
+  "dialog_save_voice": {
+    "path": "res/Rn.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "TITLE"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4294923605
+      },
+      {
+        "view": "RadioGroup",
+        "parent": 0,
+        "orientation": 0,
+        "id": "id/radioGroup_bank"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_bank1",
+        "text": "string/favourite_bank1"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_bank2",
+        "text": "string/favourite_bank2"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_bank3",
+        "text": "string/favourite_bank3"
+      },
+      {
+        "view": "RadioButton",
+        "parent": 5,
+        "id": "id/radioButton_bank4",
+        "text": "string/favourite_bank4"
+      },
+      {
+        "view": "ListView",
+        "parent": 0,
+        "id": "id/lv_params"
+      }
+    ]
+  },
+  "dialog_scale_slider": {
+    "path": "res/8a.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "com.medeli.sppiano.views.ScaleSliderView",
+        "parent": 0,
+        "id": "id/ssv_view"
+      },
+      {
+        "view": "com.medeli.sppiano.views.SliderView",
+        "parent": 0,
+        "id": "id/slider_view"
+      }
+    ]
+  },
+  "dialog_splash_service": {
+    "path": "res/kp.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/text_no_selected_black",
+        "id": "id/dialog_splash_title",
+        "text": "string/splash_dialog_title"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/splash_dialog_message",
+        "text": "string/splash_dialog_message"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_divideLine",
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "id": "id/splash_dialog_negative_button",
+        "text": "string/splash_dialog_negative_button"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "textColor": 4281365238,
+        "id": "id/splash_dialog_positive_button",
+        "text": "string/splash_dialog_positive_button"
+      }
+    ]
+  },
+  "dialog_tips_ok": {
+    "path": "res/KI.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "string/tips"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_close",
+        "src": "mipmap/img_close"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_connect_status",
+        "visibility": 2
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/tv_content",
+        "text": "Content-Content-Content-Content-Content-\nContent-Content-Content-Content-Content"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_divideLine",
+        "background": 4292730333
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_ok",
+        "text": "string/txid_dialog_ok"
+      }
+    ]
+  },
+  "fragment_edit1": {
+    "path": "res/8E.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "GridView",
+        "parent": 0,
+        "id": "id/gv_view"
+      }
+    ]
+  },
+  "fragment_edit2": {
+    "path": "res/WY.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "GridView",
+        "parent": 0,
+        "id": "id/gv_view"
+      }
+    ]
+  },
+  "fragment_edit_base": {
+    "path": "res/zg.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0
+      }
+    ]
+  },
+  "fragment_main_edit": {
+    "path": "res/kU.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "textColor": 4281545523,
+        "id": "id/tv_edit_1",
+        "text": "string/voidce_1"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "textColor": 4281545523,
+        "id": "id/tv_edit_2",
+        "text": "string/voidce_2"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 4293980400
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "id": "id/view_line",
+        "background": 4294923605
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 8
+      },
+      {
+        "view": "android.support.v4.view.ViewPager",
+        "parent": 9,
+        "id": "id/vp_edit"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 9,
+        "orientation": 1
+      },
+      {
+        "view": "ImageView",
+        "parent": 11,
+        "src": "mipmap/voice_recover"
+      },
+      {
+        "view": "ImageView",
+        "parent": 11,
+        "src": "mipmap/voice_save"
+      },
+      {
+        "view": "ImageView",
+        "parent": 8,
+        "id": "id/iv_mask"
+      }
+    ]
+  },
+  "fragment_main_edit_fragment2": {
+    "path": "res/lH.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4280295456,
+        "id": "id/tv_voice1",
+        "text": "string/voidce_1"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_save",
+        "src": "mipmap/save_edite"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": "color/white",
+        "id": "id/tv_transpose",
+        "background": "drawable/round_rect_grey",
+        "text": "0"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 0
+      },
+      {
+        "view": "include",
+        "parent": 6,
+        "id": "id/include_type1",
+        "layout": "layout/item_voice_editor_type_indicator"
+      },
+      {
+        "view": "com.medeli.sppiano.fragment.MyGallery",
+        "parent": 6,
+        "id": "id/gallery_view1",
+        "background": "color/main_background"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 9,
+        "textColor": 4280295456,
+        "id": "id/tv_voice2",
+        "text": "string/voidce_2"
+      },
+      {
+        "view": "com.medeli.sppiano.views.MyToggleButton",
+        "parent": 9,
+        "id": "id/toggle_bt"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 0
+      },
+      {
+        "view": "include",
+        "parent": 12,
+        "id": "id/include_type2",
+        "layout": "layout/item_voice_editor_type_indicator"
+      },
+      {
+        "view": "com.medeli.sppiano.fragment.MyGallery",
+        "parent": 12,
+        "id": "id/gallery_view2",
+        "background": "color/main_background"
+      },
+      {
+        "view": "View",
+        "parent": 0
+      }
+    ]
+  },
+  "fragment_main_favourite": {
+    "path": "res/zt.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_inner_header"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_favourite"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_inner_progress"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "textColor": 2581454301,
+        "id": "id/textView_voiceName",
+        "text": "string/favourite_tips"
+      },
+      {
+        "view": "com.medeli.sppiano.views.CircleProgreeView",
+        "parent": 4,
+        "id": "id/cpv_progress"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_inner_indicator"
+      },
+      {
+        "view": "View",
+        "parent": 7,
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 7,
+        "orientation": 1,
+        "id": "id/ll_bank_container"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 9,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 10,
+        "textColor": 4281545523,
+        "id": "id/tv_bank1",
+        "text": "string/favourite_bank1"
+      },
+      {
+        "view": "TextView",
+        "parent": 10,
+        "textColor": 4281545523,
+        "id": "id/tv_bank2",
+        "text": "string/favourite_bank2"
+      },
+      {
+        "view": "TextView",
+        "parent": 10,
+        "textColor": 4281545523,
+        "id": "id/tv_bank3",
+        "text": "string/favourite_bank3"
+      },
+      {
+        "view": "TextView",
+        "parent": 10,
+        "textColor": 4281545523,
+        "id": "id/tv_bank4",
+        "text": "string/favourite_bank4"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 9,
+        "id": "id/view_indicator"
+      },
+      {
+        "view": "View",
+        "parent": 15,
+        "background": 4294923605
+      },
+      {
+        "view": "com.medeli.sppiano.views.MyGallery",
+        "parent": 0,
+        "id": "id/gallery_view"
+      }
+    ]
+  },
+  "fragment_main_favourite_back": {
+    "path": "res/42.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "id": "id/tv_test",
+        "background": 4288278254,
+        "text": "test add"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 2581454301,
+        "text": "string/favourite_tips"
+      },
+      {
+        "view": "com.medeli.sppiano.views.CircleProgreeView",
+        "parent": 1,
+        "id": "id/cpv_progress"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 4292730333
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 5,
+        "orientation": 1,
+        "id": "id/ll_bank_container"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 7,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "textColor": 4281545523,
+        "id": "id/tv_bank1",
+        "text": "string/favourite_bank1"
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "textColor": 4281545523,
+        "id": "id/tv_bank2",
+        "text": "string/favourite_bank2"
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "textColor": 4281545523,
+        "id": "id/tv_bank3",
+        "text": "string/favourite_bank3"
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "textColor": 4281545523,
+        "id": "id/tv_bank4",
+        "text": "string/favourite_bank4"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 7,
+        "id": "id/view_indicator"
+      },
+      {
+        "view": "View",
+        "parent": 13,
+        "background": 4294923605
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "com.medeli.sppiano.views.FavouriteContainer",
+        "parent": 15,
+        "id": "id/fc_bank4"
+      },
+      {
+        "view": "com.medeli.sppiano.views.FavouriteContainer",
+        "parent": 15,
+        "id": "id/fc_bank3"
+      },
+      {
+        "view": "com.medeli.sppiano.views.FavouriteContainer",
+        "parent": 15,
+        "id": "id/fc_bank2"
+      },
+      {
+        "view": "com.medeli.sppiano.views.FavouriteContainer",
+        "parent": 15,
+        "id": "id/fc_bank1"
+      }
+    ]
+  },
+  "fragment_main_rhythm": {
+    "path": "res/SK.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null,
+        "id": "id/fl_rhythm_root"
+      }
+    ]
+  },
+  "fragment_main_setting": {
+    "path": "res/Mn.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null,
+        "id": "id/fl_setting_root"
+      }
+    ]
+  },
+  "fragment_main_song": {
+    "path": "res/5X.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null,
+        "id": "id/fl_song_root"
+      }
+    ]
+  },
+  "fragment_main_song2": {
+    "path": "res/-Y.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "color/main_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_song"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "ListView",
+        "parent": 4,
+        "id": "id/lv_list_mids"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "id": "id/tv_play_time",
+        "text": "00:00"
+      },
+      {
+        "view": "SeekBar",
+        "parent": 6,
+        "id": "id/sb_progress",
+        "max": 100,
+        "progress": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "id": "id/tv_song_time",
+        "text": "00:00"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 10,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 10,
+        "id": "id/iv_prev",
+        "src": "mipmap/song_prev"
+      },
+      {
+        "view": "View",
+        "parent": 10,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 10,
+        "id": "id/iv_play_and_stop",
+        "src": "mipmap/song_play"
+      },
+      {
+        "view": "View",
+        "parent": 10,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 10,
+        "id": "id/iv_next",
+        "src": "mipmap/song_next"
+      },
+      {
+        "view": "View",
+        "parent": 10,
+        "background": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 18,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 19
+      },
+      {
+        "view": "ImageView",
+        "parent": 19,
+        "src": "mipmap/song_volume_s2"
+      },
+      {
+        "view": "com.medeli.sppiano.views.SliderView",
+        "parent": 19,
+        "id": "id/slider_view"
+      },
+      {
+        "view": "ImageView",
+        "parent": 19,
+        "src": "mipmap/song_volume_b2"
+      },
+      {
+        "view": "View",
+        "parent": 19
+      }
+    ]
+  },
+  "fragment_rhythm_list": {
+    "path": "res/lV.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "color/main_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_rhythm"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main_top"
+      },
+      {
+        "view": "ListView",
+        "parent": 4,
+        "id": "id/lv_list_mids"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 6,
+        "id": "id/iv_go_back",
+        "src": "mipmap/list_go_back"
+      }
+    ]
+  },
+  "fragment_rhythm_play": {
+    "path": "res/ce.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "color/main_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_rhythm"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/iv_tempo_reduce",
+        "src": "mipmap/tempo_reduce"
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 0
+      },
+      {
+        "view": "com.medeli.sppiano.views.TempoView",
+        "parent": 5,
+        "id": "id/tempo_view"
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/iv_tempo_add",
+        "src": "mipmap/tempo_add"
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "background": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 4
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 13
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 14,
+        "orientation": 1
+      },
+      {
+        "view": "TextView",
+        "parent": 15,
+        "textColor": 4281545523,
+        "id": "id/tv_midi_name"
+      },
+      {
+        "view": "ImageView",
+        "parent": 14,
+        "id": "id/iv_rhythm_list",
+        "src": "mipmap/song_list"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 18,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 18,
+        "id": "id/iv_prev",
+        "src": "mipmap/song_prev"
+      },
+      {
+        "view": "View",
+        "parent": 18,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 18,
+        "id": "id/iv_play_paus",
+        "src": "mipmap/song_play"
+      },
+      {
+        "view": "View",
+        "parent": 18,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 18,
+        "id": "id/iv_next",
+        "src": "mipmap/song_next"
+      },
+      {
+        "view": "View",
+        "parent": 18,
+        "background": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 4
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 26,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 27
+      },
+      {
+        "view": "ImageView",
+        "parent": 27,
+        "src": "mipmap/song_volume_s2"
+      },
+      {
+        "view": "com.medeli.sppiano.views.SliderView",
+        "parent": 27,
+        "id": "id/slider_view"
+      },
+      {
+        "view": "ImageView",
+        "parent": 27,
+        "src": "mipmap/song_volume_b2"
+      },
+      {
+        "view": "View",
+        "parent": 27
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 33,
+        "textColor": 4294967295,
+        "id": "id/tv_tap",
+        "background": "drawable/round_rect_tap",
+        "text": "string/tap"
+      }
+    ]
+  },
+  "fragment_setting": {
+    "path": "res/hR.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "color/main_background"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_setting"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_led_light"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "textColor": "color/defalut_text_color",
+        "id": "id/tv_led_light",
+        "text": "string/setting_led_light"
+      },
+      {
+        "view": "View",
+        "parent": 5,
+        "id": "id/view6",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_led_theme"
+      },
+      {
+        "view": "TextView",
+        "parent": 8,
+        "textColor": "color/defalut_text_color",
+        "id": "id/tv_led_theme",
+        "text": "string/setting_led_theme"
+      },
+      {
+        "view": "View",
+        "parent": 8,
+        "id": "id/view2",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_toggle",
+        "visibility": 2
+      },
+      {
+        "view": "TextView",
+        "parent": 11,
+        "textColor": "color/defalut_text_color",
+        "id": "id/tv_local",
+        "text": "string/voice_local_on"
+      },
+      {
+        "view": "com.medeli.sppiano.views.MyToggleButton",
+        "parent": 11,
+        "id": "id/toggle_bt"
+      },
+      {
+        "view": "View",
+        "parent": 11,
+        "id": "id/view1",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_guide"
+      },
+      {
+        "view": "TextView",
+        "parent": 15,
+        "id": "id/tv_guide",
+        "text": "string/main_guide"
+      },
+      {
+        "view": "ImageView",
+        "parent": 15,
+        "id": "id/iv_3",
+        "src": "mipmap/setting_next"
+      },
+      {
+        "view": "View",
+        "parent": 15,
+        "id": "id/view5",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_about"
+      },
+      {
+        "view": "TextView",
+        "parent": 19,
+        "id": "id/tv_about",
+        "text": "string/main_about"
+      },
+      {
+        "view": "ImageView",
+        "parent": 19,
+        "id": "id/iv_1",
+        "src": "mipmap/setting_next"
+      },
+      {
+        "view": "View",
+        "parent": 19,
+        "id": "id/view3",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 4,
+        "orientation": 0,
+        "id": "id/ll_security"
+      },
+      {
+        "view": "TextView",
+        "parent": 23,
+        "id": "id/tv_security",
+        "text": "string/security_center"
+      },
+      {
+        "view": "ImageView",
+        "parent": 23,
+        "id": "id/iv_2",
+        "src": "mipmap/setting_next"
+      },
+      {
+        "view": "View",
+        "parent": 23,
+        "id": "id/view4",
+        "background": "color/grey_font"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      }
+    ]
+  },
+  "fragment_setting_about": {
+    "path": "res/ba.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "background": "color/main_background"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_main_bluetooth",
+        "src": "mipmap/main_bluetooth_grey"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_main_title",
+        "text": "string/main_about"
+      },
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": 0,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "ImageView",
+        "parent": 4,
+        "id": "id/about_image",
+        "src": "mipmap/about_us"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "id": "id/about_version",
+        "text": "V1.0.5"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "textColor": "color/black",
+        "id": "id/about_name",
+        "text": "string/app_name_cn"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "id": "id/country_record",
+        "text": "string/record_country"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 9,
+        "orientation": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 10,
+        "id": "id/about_back",
+        "src": "mipmap/list_go_back"
+      }
+    ]
+  },
+  "fragment_song_list": {
+    "path": "res/WU.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main_top"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "text": "List"
+      },
+      {
+        "view": "View",
+        "parent": 1,
+        "background": 4294398840
+      },
+      {
+        "view": "ListView",
+        "parent": 1,
+        "id": "id/lv_list_mids"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 5,
+        "id": "id/iv_go_play",
+        "src": "mipmap/list_go_back"
+      }
+    ]
+  },
+  "fragment_song_play": {
+    "path": "res/7m.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/main_background"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "background": "drawable/round_rect_main"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "src": "mipmap/song_cover"
+      },
+      {
+        "view": "SeekBar",
+        "parent": 1,
+        "max": 100,
+        "progress": 50
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "text": "0:50"
+      },
+      {
+        "view": "TextView",
+        "parent": 4,
+        "text": "0:50"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 7
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 8,
+        "orientation": 1
+      },
+      {
+        "view": "TextView",
+        "parent": 9,
+        "textColor": 4281545523,
+        "text": "Don't Waster Your Water"
+      },
+      {
+        "view": "TextView",
+        "parent": 9,
+        "textColor": 4288256409,
+        "text": "Powered by Medeli"
+      },
+      {
+        "view": "ImageView",
+        "parent": 8,
+        "id": "id/iv_song_list",
+        "src": "mipmap/song_list"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0
+      },
+      {
+        "view": "View",
+        "parent": 13,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 13,
+        "src": "mipmap/song_prev"
+      },
+      {
+        "view": "View",
+        "parent": 13,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 13,
+        "src": "mipmap/song_play"
+      },
+      {
+        "view": "View",
+        "parent": 13,
+        "background": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 13,
+        "src": "mipmap/song_next"
+      },
+      {
+        "view": "View",
+        "parent": 13,
+        "background": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 21,
+        "orientation": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 22,
+        "src": "mipmap/song_volume_b"
+      },
+      {
+        "view": "com.medeli.sppiano.views.SliderView",
+        "parent": 22,
+        "id": "id/slider_view"
+      },
+      {
+        "view": "ImageView",
+        "parent": 22,
+        "src": "mipmap/song_volume_b"
+      }
+    ]
+  },
+  "fragment_view_pager1": {
+    "path": "res/5p.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_view_pager1"
+      }
+    ]
+  },
+  "fragment_view_pager2": {
+    "path": "res/qo.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 0
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_view_pager2"
+      }
+    ]
+  },
+  "include_appbar": {
+    "path": "res/UV.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/appbarLeftImage",
+        "src": "mipmap/back",
+        "contentDescription": "0x0"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/appbarCenterTitle"
+      }
+    ]
+  },
+  "item_ble": {
+    "path": "res/NE.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_name",
+        "text": "蓝牙名称"
+      }
+    ]
+  },
+  "item_dialog_advertising": {
+    "path": "res/3h.xml",
+    "views": [
+      {
+        "view": "RelativeLayout",
+        "parent": null,
+        "orientation": 1,
+        "background": "color/transparent"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/advertise_close",
+        "src": "mipmap/img_close_debug__"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/advertise_image"
+      }
+    ]
+  },
+  "item_dot_and_index_and_name": {
+    "path": "res/9E.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "id": "id/ll_parent"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "textColor": 4284900966,
+        "id": "id/tv_index",
+        "text": "index"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "ITEM"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "background": "drawable/grey_dot"
+      }
+    ]
+  },
+  "item_dot_and_name": {
+    "path": "res/8n.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0,
+        "id": "id/ll_parent"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_dot",
+        "src": "drawable/dot_gray"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "id": "id/tv_name",
+        "text": "ITEM"
+      }
+    ]
+  },
+  "item_edit_name": {
+    "path": "res/e3.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_name",
+        "text": "ITEM"
+      }
+    ]
+  },
+  "item_edit_type": {
+    "path": "res/tB.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "id": "id/ll_parent"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "id": "id/tv_name",
+        "text": "test1"
+      },
+      {
+        "view": "View",
+        "parent": 1,
+        "id": "id/view_indicator",
+        "background": 4294399096
+      }
+    ]
+  },
+  "item_empty": {
+    "path": "res/y7.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/textView"
+      }
+    ]
+  },
+  "item_favourite_back": {
+    "path": "res/9T.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null,
+        "id": "id/fl_favour_container"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_order",
+        "text": "01"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4284901119,
+        "id": "id/tv_bank_name",
+        "text": "Midi-01"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_bank_edit",
+        "src": "mipmap/favourite_edit"
+      }
+    ]
+  },
+  "item_favourite_layer": {
+    "path": "res/_K.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_root"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 1
+      },
+      {
+        "view": "ImageView",
+        "parent": 2,
+        "id": "id/iv_top"
+      },
+      {
+        "view": "ImageView",
+        "parent": 2,
+        "id": "id/iv_bottom"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_no_data"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_mask"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1,
+        "id": "id/fl_favour_container"
+      },
+      {
+        "view": "TextView",
+        "parent": 7,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_order",
+        "background": "drawable/circle_black_bg",
+        "text": "01"
+      },
+      {
+        "view": "TextView",
+        "parent": 7,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_name",
+        "background": "drawable/round_half_rect_black_5",
+        "text": "Midi-01"
+      },
+      {
+        "view": "ImageView",
+        "parent": 7,
+        "id": "id/iv_bank_delete",
+        "src": "mipmap/favourite_delete"
+      },
+      {
+        "view": "ImageView",
+        "parent": 7,
+        "id": "id/iv_bank_edit",
+        "src": "mipmap/favourite_edit2"
+      }
+    ]
+  },
+  "item_favourite_main": {
+    "path": "res/xC.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_root"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 2,
+        "id": "id/iv_main"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_no_data"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_mask"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1,
+        "id": "id/fl_favour_container"
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_order",
+        "background": "drawable/circle_black_bg",
+        "text": "01"
+      },
+      {
+        "view": "TextView",
+        "parent": 6,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_name",
+        "background": "drawable/round_half_rect_black_5",
+        "text": "Midi-01"
+      },
+      {
+        "view": "ImageView",
+        "parent": 6,
+        "id": "id/iv_bank_delete",
+        "src": "mipmap/favourite_delete"
+      },
+      {
+        "view": "ImageView",
+        "parent": 6,
+        "id": "id/iv_bank_edit",
+        "src": "mipmap/favourite_edit2"
+      }
+    ]
+  },
+  "item_favourite_split": {
+    "path": "res/ia.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_root"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 2,
+        "id": "id/iv_left"
+      },
+      {
+        "view": "ImageView",
+        "parent": 2,
+        "id": "id/iv_right"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_no_data"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_mask"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 1,
+        "id": "id/fl_favour_container"
+      },
+      {
+        "view": "TextView",
+        "parent": 7,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_order",
+        "background": "drawable/circle_black_bg",
+        "text": "01"
+      },
+      {
+        "view": "TextView",
+        "parent": 7,
+        "textColor": 4294967295,
+        "id": "id/tv_bank_name",
+        "background": "drawable/round_half_rect_black_5",
+        "text": "Midi-01"
+      },
+      {
+        "view": "ImageView",
+        "parent": 7,
+        "id": "id/iv_bank_delete",
+        "src": "mipmap/favourite_delete"
+      },
+      {
+        "view": "ImageView",
+        "parent": 7,
+        "id": "id/iv_bank_edit",
+        "src": "mipmap/favourite_edit2"
+      }
+    ]
+  },
+  "item_image_text": {
+    "path": "res/eK.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/white"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/name_icon"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/blue",
+        "id": "id/name_icon_text",
+        "background": "drawable/background_circle",
+        "visibility": 2
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/item_name"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/item_desc"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/item_view",
+        "background": "color/background_color"
+      }
+    ]
+  },
+  "item_midi_files": {
+    "path": "res/Mv.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_midi_name",
+        "text": "MIDI Name"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4288256409,
+        "id": "id/tv_midi_author",
+        "text": "MIDI WHAT"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4288256409,
+        "id": "id/tv_midi_time",
+        "text": "MIDI TIME"
+      }
+    ]
+  },
+  "item_midi_files2": {
+    "path": "res/WQ.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4281545523,
+        "id": "id/tv_midi_name"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_is_playing"
+      }
+    ]
+  },
+  "item_security_name": {
+    "path": "res/rS.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/white"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/name"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/next_icon",
+        "src": "mipmap/next"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view",
+        "background": "color/background_color"
+      }
+    ]
+  },
+  "item_share_info": {
+    "path": "res/ks.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/white"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/name"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfos",
+        "text": "string/share_info_info"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfosText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoPurpose",
+        "text": "string/share_info_purpose"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoPurposeText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoPlace",
+        "text": "string/share_info_place"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoPlaceText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoCompany",
+        "text": "string/share_info_company"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoCompanyText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoManner",
+        "text": "string/share_info_manner"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoMannerText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoLink",
+        "text": "string/share_info_link"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoLinkText"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoWebsite",
+        "text": "string/share_info_website"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/shareInfoWebsiteText"
+      }
+    ]
+  },
+  "item_temperament": {
+    "path": "res/5c.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 0
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_dot",
+        "src": "drawable/dot_red"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "id": "id/tv_name",
+        "text": "ITEM_NAME"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 0,
+        "orientation": 1,
+        "id": "id/hs_parent"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_C",
+        "text": "C"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_C2",
+        "text": "C#"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_D",
+        "text": "D"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_D2",
+        "text": "D#"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_E",
+        "text": "E"
+      },
+      {
+        "view": "TextView",
+        "parent": 5,
+        "id": "id/textView_pitch_F",
+        "text": "F"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 4
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_F2",
+        "text": "F#"
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_G",
+        "text": "G"
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_G2",
+        "text": "G#"
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_A",
+        "text": "A"
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_A2",
+        "text": "A#"
+      },
+      {
+        "view": "TextView",
+        "parent": 12,
+        "id": "id/textView_pitch_B",
+        "text": "B"
+      }
+    ]
+  },
+  "item_voice1_content": {
+    "path": "res/5I.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include_view",
+        "layout": "layout/item_voice_edit_common"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 0
+      }
+    ]
+  },
+  "item_voice2_content": {
+    "path": "res/80.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "include",
+        "parent": 0,
+        "id": "id/include_view",
+        "layout": "layout/item_voice_edit_common"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_4_left",
+        "background": 4294461552
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_4_left",
+        "src": "mipmap/vn_octave"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_4_left",
+        "text": "Octave"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 0
+      }
+    ]
+  },
+  "item_voice_edit": {
+    "path": "res/p9.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "background": "drawable/round_rect_voice_edit"
+      },
+      {
+        "view": "FrameLayout",
+        "parent": 0,
+        "id": "id/fl_params"
+      },
+      {
+        "view": "ImageView",
+        "parent": 1,
+        "id": "id/iv_icon",
+        "src": "mipmap/v_e_damper_resonanc"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4281545523,
+        "id": "id/tv_name",
+        "text": "asdfdsf"
+      },
+      {
+        "view": "TextView",
+        "parent": 1,
+        "textColor": 4292730333,
+        "id": "id/tv_other",
+        "text": "SYNTH PAD"
+      }
+    ]
+  },
+  "item_voice_edit_common": {
+    "path": "res/1P.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_1_left",
+        "background": 4294461552
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_1_right_1",
+        "background": 4282667172
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_1_right_2",
+        "background": 4290991005
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_1_left",
+        "src": "mipmap/vn_tunning"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_1_left",
+        "text": "string/edit_tunning"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_1_right1",
+        "src": "mipmap/vn_temperament"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_1_rigth1",
+        "text": "string/edit_temperament"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_1_right2",
+        "src": "mipmap/vn_touch_curve"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_1_rigth2",
+        "text": "string/edit_touch_curve"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_2_left",
+        "background": 4294420060
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_2_right",
+        "background": 4294267734
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_2_left",
+        "src": "mipmap/vn_string_reson"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_2_right",
+        "src": "mipmap/vn_damper_reson"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_2_left",
+        "text": "string/edit_string_resonance"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_2_right",
+        "text": "string/edit_damper_resonance"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_3_left",
+        "background": 4282110357
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_3_right_lt",
+        "background": 4294461552
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_3_right_rt",
+        "background": 4278957512
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_3_right_lb",
+        "background": 4290597274
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/vl_3_right_rb",
+        "background": 4294461552
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_3_left",
+        "src": "mipmap/vn_damper_noise"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_3_right1",
+        "src": "mipmap/vn_hammer_noise"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_3_right2",
+        "src": "mipmap/vn_lid"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_3_right3",
+        "src": "mipmap/vn_reverb"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_3_right4",
+        "src": "mipmap/vn_chorus"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_3_left",
+        "text": "string/edit_damper_noise"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_3_right_lt",
+        "text": "string/edit_hammer_noise"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_3_right_rt",
+        "text": "string/edit_lid"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_3_right_lb",
+        "text": "string/edit_cabinet_resonance"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_3_right_rb",
+        "text": "string/edit_room_ambience"
+      }
+    ]
+  },
+  "item_voice_editor_type": {
+    "path": "res/XE.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_type1",
+        "text": "string/voice_type_piano"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_type2",
+        "text": "string/voice_type_ep"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_type3",
+        "text": "string/voice_type_keyboard"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_type4",
+        "text": "string/voice_type_synth"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/tv_type5",
+        "text": "string/voice_type_other"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": 4293848814
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "id": "id/view_indicator",
+        "background": 4294399096
+      }
+    ]
+  },
+  "item_voice_editor_type_indicator": {
+    "path": "res/uj.xml",
+    "views": [
+      {
+        "view": "LinearLayout",
+        "parent": null,
+        "orientation": 1
+      },
+      {
+        "view": "HorizontalScrollView",
+        "parent": 0,
+        "id": "id/hsv_type"
+      },
+      {
+        "view": "LinearLayout",
+        "parent": 1,
+        "orientation": 0,
+        "id": "id/ll_scroll_container"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "text": "test1"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "text": "test2"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "text": "test3"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "text": "test4"
+      },
+      {
+        "view": "TextView",
+        "parent": 2,
+        "text": "test5"
+      }
+    ]
+  },
+  "item_voice_type": {
+    "path": "res/V-.xml",
+    "views": [
+      {
+        "view": "FrameLayout",
+        "parent": null
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_image"
+      },
+      {
+        "view": "ImageView",
+        "parent": 0,
+        "id": "id/iv_image_mask"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": 4294967295,
+        "id": "id/tv_voice_name"
+      }
+    ]
+  },
+  "layout_logoff_button": {
+    "path": "res/LB.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null,
+        "background": "color/background_color"
+      },
+      {
+        "view": "CheckBox",
+        "parent": 0,
+        "id": "id/checkboxAgreen",
+        "background": "0x106000d",
+        "checked": 0
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/textView2",
+        "text": "string/agree_click"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/blue",
+        "id": "id/logoffAgreen",
+        "text": "string/log_off_agree"
+      },
+      {
+        "view": "android.support.v7.widget.AppCompatButton",
+        "parent": 0,
+        "textColor": "color/white",
+        "id": "id/confirmLogOff",
+        "background": "mipmap/button_grey",
+        "text": "string/apply_logoff"
+      }
+    ]
+  },
+  "layout_permission_skip": {
+    "path": "res/cE.xml",
+    "views": [
+      {
+        "view": "android.support.constraint.ConstraintLayout",
+        "parent": null
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": "color/grey_font"
+      },
+      {
+        "view": "View",
+        "parent": 0,
+        "background": "color/grey_font"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "id": "id/textView",
+        "text": "string/permission_required"
+      },
+      {
+        "view": "TextView",
+        "parent": 0,
+        "textColor": "color/blue",
+        "id": "id/skipPermission",
+        "text": "string/go_to_permission"
+      }
+    ]
+  }
+}

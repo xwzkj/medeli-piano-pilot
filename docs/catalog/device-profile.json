@@ -1,0 +1,112 @@
+{
+  "scope_zh": "APK 随包默认配置。设备连接后的专属配置以设备名为目录读取。",
+  "source": "assets/initData/APP_CFG_TB.bin",
+  "model_evidence": [
+    {
+      "name": "SP200",
+      "evidence": "MainSong2Fragment.getSongTempo / parseSP200",
+      "scope_zh": "未带 FF FF 文件头的旧速度表解析分支，不能据此将默认表归属给该型号。"
+    },
+    {
+      "name": "MEDELI XXX",
+      "evidence": "mipmap/connect_guide_cn",
+      "scope_zh": "指南截图中的蓝牙设备名占位符。"
+    }
+  ],
+  "config": {
+    "LOGO_CFG": {
+      "OEM_ODM_PRODUCT": 1,
+      "COMPANY_LOGO": "MEDELI"
+    },
+    "VOICE_CFG": {
+      "V_MAX_NB": 25,
+      "V_MAX_GROUP": 5,
+      "V_SPLIT": 1,
+      "V_LAYER": 1,
+      "V_TUNING_MIN": 415.3,
+      "V_TUNING_MAX": 466.2,
+      "V_TUNING_DFT": 440.0,
+      "V_SCALE_TYPE": [
+        0,
+        1,
+        2
+      ],
+      "V_SCALE_TYPE_DFT": 0,
+      "V_SCALE_ROOT": 12,
+      "V_SCALE_ROOT_DFT": 0,
+      "V_TOUCH_CURVE": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "V_TOUCH_CURVE_DFT": 3,
+      "V_PIANO_PARAM": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "V_STR_RESO": 5,
+      "V_STR_RESO_DFT": 3,
+      "V_DAMP_RESO": 5,
+      "V_DAMP_RESO_DFT": 3,
+      "V_DAMP_NOISE": 5,
+      "V_DAMP_NOISE_DFT": 3,
+      "V_HAMR_NOISE": 5,
+      "V_HAMR_NOISE_DFT": 3,
+      "V_LID_EFFECT": [
+        0,
+        3,
+        6
+      ],
+      "V_LID_EFFECT_DFT": 3,
+      "V_REV_TYPE": [
+        2,
+        4
+      ],
+      "V_REV_TYPE_NAME": [
+        "ROOM",
+        "HALL"
+      ],
+      "V_REV_TYPE_NAME_CH": [
+        "房间混响",
+        "大厅混响"
+      ],
+      "V_REV_TYPE_DFT": 4,
+      "V_REV_LEV": 10,
+      "V_REV_LEV_DFT": 5,
+      "V_CHR_TYPE": [
+        0
+      ],
+      "V_CHR_TYPE_NAME": [
+        "CHORUS"
+      ],
+      "V_CHR_TYPE_NAME_CH": [
+        "合唱"
+      ],
+      "V_CHR_TYPE_DFT": 0,
+      "V_CHR_LEV": 10,
+      "V_CHR_LEV_DFT": 0,
+      "V2_VOLUME_MAX": 10,
+      "V2_VOLUME_DFT": 6,
+      "V2_OCTAVE": 2
+    },
+    "RHYTHM_CFG": {
+      "R_MAX_NB": 50,
+      "R_TEMPO_MIN": 30,
+      "R_TEMPO_MAX": 280,
+      "R_VOLUME_MAX": 10,
+      "R_VOLUME_DFT": 7
+    },
+    "SONG_CFG": {
+      "S_MAX_CNT": 100,
+      "S_TEMPO_MIN": 30,
+      "S_TEMPO_MAX": 280,
+      "S_VOLUME_MAX": 10,
+      "S_VOLUME_DFT": 8
+    }
+  }
+}

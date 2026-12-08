@@ -1,0 +1,188 @@
+key,default,zh_CN,locale_source
+agree_click,"By clicking on the ""Apply for Cancellation"" button below, you have read and agreed",点击下方的申请注销按钮，即表示您已阅读并同意,zh-CN
+alert_logoff_disable,"
+Institution-related accounts are not allowed to be actively deleted. You need to contact the owner of the institution if you want to delete it, and operate in the educational administration system.
+
+","
+机构相关账户不允许主动删除，需要联系机构所属人在教务系统进行操作
+
+",zh-CN
+alert_reading,"
+Please read carefully the changes of contents upon cancellation and the Cancellation Agreement. After clicking ""Cancel Account"", the account will be canceled and become unavailable.Please click on prudently.
+
+","
+请认真阅读注销的内容变动以及《注销协议》，点击""注销账户""后账户将被注销，无法使用。请慎重点击。
+
+",zh-CN
+app_name,PianoToolbox,PianoToolbox,zh
+app_name_cn,Piano Pilot,美得理钢琴助手,zh
+apply,Apply,申请,zh-CN
+apply_logoff,Apply for Cancellation,申请注销,zh-CN
+apply_logoff_account,Apply for Account Cancellation,申请注销账户,zh-CN
+authority_management,System Permissions,系统权限管理,zh-CN
+bluetooth_adapter_error,Bluetooth adapter is not available.,蓝牙适配器不可用。,zh
+bluetooth_check,Please check:,请检查：,zh
+bluetooth_check_tip1,· Piano is powered on,· 钢琴已开机,zh
+bluetooth_check_tip2,· Piano Bluetooth is enable,· 钢琴蓝牙已开启,zh
+bluetooth_conn_failed,Bluetooth connect fail.,蓝牙连接失败。,zh
+bluetooth_conn_ok,Bluetooth connect success.,蓝牙连接成功。,zh
+bluetooth_conn_to,Connecting Bluetooth,连接蓝牙,zh
+bluetooth_data_error,Bluetooth address get fail.,获取蓝牙地址失败。,zh
+bluetooth_disconnect,Bluetooth Disconnected.,蓝牙未连接。,zh
+bluetooth_list,Bluetooth List,蓝牙列表,zh
+bluetooth_scaning,Scanning Bluetooth device.,扫描蓝牙设备。,zh
+bluetooth_waiting,Loading,请等待,zh
+cancel,Cancel,取消,zh-CN
+confirm,Confirm,确认,zh-CN
+confirm_log_off,Cancel Account,确认注销,zh-CN
+confirm_set,Set,设置,zh
+connect_fail,Connect Failed,无法连接,zh
+contact_tel,Contact Email: service@medeli.com,联系电话：400–832–8817,zh-CN
+device_connection,Device Connection,设备连接,zh
+dialog_privacy_message,"Thank you for trusting and using our products and services! Through the User Service Agreement and the Privacy Policy, we will help you understand the services we provided to you, how we handle personal information and your rights. We will take various security measures to protect your personal information in strict accordance with relevant laws and regulations.
+ We attach great importance to the protection of children's personal information. If you are a minor under the age of 16, please read and agree to the foregoing agreement and the Privacy Policy for Children under the guidance of your guardian(s).
+ By clicking on ""Agree"", you are aware of and agree to the foregoing agreement and the following provisions.
+ 1. To ensure the secure operations of the software and account security, we will apply for the collection of your device information, IP address and MAC address.
+ 2. Uploading or taking pictures and videos requires your memory, camera and microphone permissions.
+ 3. For the use the Bluetooth function, we will apply for the location permission and Bluetooth permission.
+ 4. We will access the network and obtain the network status.
+ %2$sWe respect your right to choose. You may access, modify and delete your personal information and manage your authorization. We also provide you with channels for cancellation and complaint.","感谢您信任并使用美得理的产品和服务！我们将通过《用户服务协议》和《隐私政策》帮助您了解我们为您提供的服务、我们如何处理个人信息以及您享有的权利。我们会严格按照相关法律法规要求，采取各种安全措施来保护您的个人信息。
+ 我们重视儿童的个人信息保护，若您是未满16周岁的未成年人，请在监护人的指导下阅读并同意以上协议以及《儿童隐私政策》。
+ 点击“同意”按钮，表示您已知晓并同意以上协议和以下约定。
+ 1. 为了保障软件的安全运行和账户安全，我们会申请收集您的IP地址、MAC地址、设备序列号等设备信息。
+ 2. 上传或拍摄图片、视频，需要使用您的存储、相机、麦克风权限。
+ 3. 使用蓝牙功能，我们会申请位置权限和蓝牙权限。
+ 4. 我们会访问网络、获取网络状态。
+ %2$s我们尊重您的选择权，您可以访问、修改、删除您的个人信息并管理您的授权，我们也为您提供注销、投诉渠道。",zh-CN
+dialog_privacy_negative_button,Disagree,不同意并退出,zh-CN
+dialog_privacy_positive_button,Agree,同意,zh-CN
+dialog_privacy_title,Personal Information Protection,个人信息保护提示,zh-CN
+edit_cabinet_resonance,Cabinet Resonance,Cabinet Resonance,zh
+edit_chorus,Chorus,合唱,zh
+edit_damper_noise,Damper Noise,踏板噪音,zh
+edit_damper_resonance,Damper Resonance,踏板弦共振,zh
+edit_hammer_noise,Hammer Noise,锤头噪音,zh
+edit_lid,Lid,盖板开度,zh
+edit_octave,Octave,八度,zh
+edit_reverb,Reverb,混响,zh
+edit_room_ambience,Room Ambience,Room Ambience,zh
+edit_split_layer,Split / Layer,下音色/双音色,zh
+edit_split_point,Split Point,分离点,zh
+edit_string_resonance,String Resonance,钢琴弦共振,zh
+edit_temperament,Temperament,律制,zh
+edit_touch_curve,Touch Curve,力度曲线,zh
+edit_tunning,Tuning,调音,zh
+edit_volume,Volume,音量,zh
+favourite_bank1,Bank1,记忆库1,zh
+favourite_bank2,Bank2,记忆库2,zh
+favourite_bank3,Bank3,记忆库3,zh
+favourite_bank4,Bank4,记忆库4,zh
+favourite_tips,"GRAND
+PIANO","GRAND
+PIANO",zh
+go_to_permission,Go to System Settings,前往系统设置,zh-CN
+jump_ad,jump,跳过,zh
+log_off,Account Cancellation,账户注销,zh-CN
+log_off_agree,《Cancellation Agreement》,《注销协议》,zh-CN
+log_off_agree_,Cancellation Agreement,注销协议,zh-CN
+log_off_success,Cancel Account Successfully,注销成功,zh-CN
+logoff_reading,Please read and agree to the Cancellation Agreement,请阅读并同意《注销协议》,zh-CN
+logoff_tip,"Before the cancellation application you submit becomes effective, please take note of the following changes:",您提交的注销申请生效前，请注意以下内容的变动:,zh-CN
+main_about,About,关于我们,zh
+main_edit,Sound Edit,音色,zh
+main_edit_title,Sound Edit,Voice Edit,zh
+main_favourite,Favourite,收藏,zh
+main_guide,Device Connection,连接操作,zh
+main_rhythm,Rhythm,节拍器,zh
+main_setting,Setting Up,设置,zh
+main_song,Song,歌曲,zh
+name,Name,名称,zh
+network_error,Network Error,网络错误,zh-CN
+no_grant_permission,Bluetooth permission is not granted.,蓝牙连接未被授权。,zh
+permission_apply_location,,申请获取定位权限、蓝牙权限,zh
+permission_apply_location_desc,,在下方弹窗中选择允许后，你可以通过蓝牙搜索、连接到附近的设备。,zh
+permission_apply_scan,,申请获取蓝牙权限、连接权限,zh
+permission_apply_scan_desc,,在下方弹窗中选择允许后，你可以通过蓝牙搜索、连接到附近的设备。,zh
+permission_camera,Camera,相机,zh-CN
+permission_camera_desc,Used to obtain the video or avatar when the camera function is used.,在使用摄像头功能时，用来获取视频或头像。,zh-CN
+permission_local,Location Information,位置信息,zh-CN
+permission_local_desc,"When connecting a device, get the nearby Bluetooth names.",连接设备时，获取附近的蓝牙名称。,zh-CN
+permission_media,Documents and Media,文件与媒体,zh-CN
+permission_media_desc,Recorded audio and video files that can be saved locally.,可在本地保存录制的音频及视频文件。,zh-CN
+permission_microphone,Microphone,麦克风,zh-CN
+permission_microphone_desc,Used to obtain sounds when the audio recording or video recording function is used.,在使用音频录制或视频录制功能时，用来获取声音。,zh-CN
+permission_required,Display only the authorized system permissions that can be inquired about,仅展示能查询到的已授权系统权限,zh-CN
+privacy,Privacy Policy,隐私政策,zh-CN
+privacy_children,Privacy Policy for Children,儿童隐私政策,zh-CN
+record_country,,ICP备案号：沪ICP备20017431号-5A >,zh
+record_country_title,,ICP/IP地址/域名信息备案管理系统,zh
+record_country_url,,https://beian.miit.gov.cn,zh
+refresh,Refresh,刷新,zh
+rename_failed,Rename failed,重命名失败,zh
+return_double,Click again to back homepage,再次点击退出应用。,zh
+save,Save,Save,zh
+search_menu_title,Search,搜索,zh-CN
+security_center,Security Center,安全中心,zh-CN
+service,User Service Agreement,服务协议,zh-CN
+setting_led_light,LumAura Brightness,幻彩呼吸灯亮度,zh
+setting_led_theme,Lighting Theme,灯光主题,zh
+share_info_company,Corporate entity：,公司主体：,zh-CN
+share_info_content,"　　When you use any third-party services, we will share the corresponding information after obtaining or ensuring that the third party obtains your authorization and consent and under other circumstances in compliance with laws and regulations. You may find out how a third party will process your personal information through related information set forth in this list. We will also strictly restrict the behavior of a third party to obtain personal information, to protect the security of your personal information.
+ 　　In order to ensure the stable operation of Medeli APPs or to realize related functions, we may also access software development kits (SDKs) provided by third parties to achieve the above purposes. The related third-party SDKs that we access are also set forth in the following list. You can view third-party data usage and protection rules through the links or paths provided in the directory. Please note that the type of personal information processing of a third-party SDK may change due to version upgrade, policy adjustment, etc. Please refer to official instructions published by the third party.","　　当你使用第三方提供的服务时，我们会在获得或确保第三方获得你的授权同意后，以及其他符合法律法规规定的情形下共享对应信息。你可以通过本清单中列举的相关信息了解第三方会如何处理你的个人信息。我们也会对第三方获取个人信息的行为进行严格约束，以保护你的个人信息安全。
+ 　　为保障美得理应用程序稳定运行或实现相关功能，我们还可能会接入由第三方提供的软件开发包（SDK）实现前述目的。我们对接入的相关第三方SDK同时在以下清单中列明。你可以通过目录中提供的链接或者路径查看第三方的数据使用和保护规则。请注意，第三方SDK可能由于版本升级、策略调整等原因导致其个人信息处理类型发生变化，请以其公示的官方说明为准。",zh-CN
+share_info_info,Data type：,数据类型：,zh-CN
+share_info_link,Privacy Policy：,隐私政策：,zh-CN
+share_info_manner,Collection method：,收集方式：,zh-CN
+share_info_place,Scenario of use：,使用场景：,zh-CN
+share_info_purpose,Usage：,使用目的：,zh-CN
+share_info_website,Official website：,官网链接：,zh-CN
+shared_information,Shared Information,第三方信息共享清单,zh-CN
+splash_dialog_message,"请您务必审慎阅读、充分理解服务协议和隐私政策各条款，包括但不限于：
+为了向您提供服务，我们需要您打开定位寻找蓝牙。
+您可阅读《服务协议》和《隐私政策》了解详细信息。如您同意，请点击同意开始接受我们的服务。","请您务必审慎阅读、充分理解服务协议和隐私政策各条款，包括但不限于：
+为了向您提供服务，我们需要您打开定位寻找蓝牙。
+您可阅读《服务协议》和《隐私政策》了解详细信息。如您同意，请点击同意开始接受我们的服务。",zh
+splash_dialog_negative_button,暂不使用,暂不使用,zh
+splash_dialog_positive_button,同意,同意,zh
+splash_dialog_title,服务协议和隐私政策,服务协议和隐私政策,zh
+splash_privacy,隐私政策,隐私政策,zh
+splash_service,服务协议,服务协议,zh
+tap,TAP,击拍速度,zh
+tempo,TEMPO,速度,zh
+tips,Tips,提示,zh
+transpose,Transpose,移调,zh
+txid_dialog_auto_close,Connection successful.,连接成功。,zh
+txid_dialog_cancel,Cancel,取消,zh
+txid_dialog_comfirm_split_point,Set split point on the keyboard.,在键盘上设置分离点。,zh
+txid_dialog_connect_fail,"Connection not successful. 
+Please re-connect.","连接未成功，
+请重新连接。",zh
+txid_dialog_delete_favourite,Are you sure to delete this setting?,是否需要删除此设置？,zh
+txid_dialog_enable_voice2_first,Please enable Sound 2.,请启用音色 2。,zh
+txid_dialog_filename_illegal,"Please use letters and/or numbers 
+between 4 to 12 characters.",请输入4到12个字符。,zh
+txid_dialog_loading,Connecting ...,连接中 ...,zh
+txid_dialog_lost_connection,Connection lost.,连接丢失。,zh
+txid_dialog_ok,OK,确认,zh
+txid_dialog_overwrite_existing_data,Overwrite the existing data?,是否覆盖现有数据？,zh
+txid_dialog_overwrite_favourite,Are you sure to overwrite this setting?,是否需要覆盖此设置？,zh
+txid_dialog_piano_is_recording,Recording is in use. Access after recording.,"正在录音中，
+请停止录音后使用。",zh
+txid_dialog_title_favourite,Favourite	,收藏	,zh
+txid_dialog_write_different_name,"This name is in use.
+Please enter a different name.","该名称已存在，
+请使用其他名称。",zh
+txid_toast_usb_has_connected,USB has already connected.,USB 已连接。,zh
+un_support_ble,No supporting BLE.,不支持蓝牙连接。,zh
+unable_star_ble,Bluetooth open fail.,开启蓝牙失败。,zh
+voice_1_edit,Sound 1 Edit,音色 1,zh
+voice_2_edit,Sound 2 Edit,音色 2,zh
+voice_local_on,Local On,本机键盘发声,zh
+voice_type_ep,EP,电钢琴,zh
+voice_type_keyboard,Keyboard,键盘乐器,zh
+voice_type_other,Other,其他,zh
+voice_type_piano,Piano,钢琴,zh
+voice_type_synth,Synth,合成,zh
+voidce_1,Sound 1,音色 1,zh
+voidce_2,Sound 2,音色 2,zh
+warning,Warning,警告,zh-CN

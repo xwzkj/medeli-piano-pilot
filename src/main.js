@@ -1,0 +1,13 @@
+import { createApp } from "vue";
+import "mdui/mdui.css";
+import "mdui/components/button.js";
+import "mdui/components/slider.js";
+import "mdui/components/switch.js";
+import "mdui/components/dialog.js";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-sans/latin-700.css";
+import "./style.css";
+import App from "./App.vue";
+createApp(App).mount("#app");

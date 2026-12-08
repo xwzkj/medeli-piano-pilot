@@ -1,0 +1,7 @@
+[
+  {"position":0,"name_zh":"节拍器","class":"MainRhythmFragment","layout":"fragment_main_rhythm","children":["fragment_rhythm_play","fragment_rhythm_list"],"controls_zh":["分组选择节奏","速度增减","击拍速度","播放控制","音量"],"config":"RHYTHM_CFG"},
+  {"position":1,"name_zh":"音色","class":"MainEditFragment2","layout":"fragment_main_edit_fragment2","children":["activity_voice1_edit","activity_voice2_edit"],"controls_zh":["音色1与音色2","分离与叠加","触键力度与调音","律制与根音","钢琴建模参数","混响与合唱","保存到收藏"],"config":"VOICE_CFG"},
+  {"position":2,"name_zh":"收藏","class":"MainFavouriteFragment","layout":"fragment_main_favourite","controls_zh":["4个记忆库，共16个位置","查看与调用音色配置","重命名和删除"],"storage_scope_zh":"按设备名存储"},
+  {"position":3,"name_zh":"歌曲","class":"MainSong2Fragment","layout":"fragment_main_song2","controls_zh":["列表选曲","上一首与下一首","播放与停止","播放时间与进度","音量"],"config":"SONG_CFG"},
+  {"position":4,"name_zh":"设置","class":"MainSettingFragment","layout":"fragment_main_setting","children":["fragment_setting","fragment_setting_about","activity_connect_guide","activity_security"],"controls_zh":["连接操作指南","关于我们","安全中心","本机键盘发声","幻彩呼吸灯亮度与灯光主题"],"visibility_zh":"本机键盘发声依赖 G_LOCAL 配置。灯光项初始隐藏，设备状态更新后决定是否显示。"}
+]
