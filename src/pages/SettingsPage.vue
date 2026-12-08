@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { BookOpen, ChevronRight, Info, LampDesk, Link2, MonitorSpeaker, Piano, ShieldCheck, Sun } from 'lucide-vue-next'
+import { BookOpen, ChevronRight, Info, LampDesk, Link2, MonitorSpeaker, Piano, Sun } from 'lucide-vue-next'
 import SettingsInfo from './editors/SettingsInfo.vue'
 import { configValue } from './editors/voiceOptions.js'
 import options from '../../docs/catalog/editor-options.json'
@@ -22,8 +22,7 @@ const hasControls = computed(() => localSupported.value || hasTheme.value || s.v
 const connecting = computed(() => !['ready','disconnected','error'].includes(s.value.phase))
 const cards = [
   ['guide','连接操作指南','蓝牙 MIDI 与 USB MIDI',BookOpen],
-  ['security','安全中心','网站权限、服务协议与隐私',ShieldCheck],
-  ['about','关于钢琴助手','应用版本与备案信息',Info],
+  ['about','关于钢琴助手','项目来源与支持的设备',Info],
 ]
 </script>
 <template>

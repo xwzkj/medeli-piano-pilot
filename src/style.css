@@ -94,9 +94,10 @@ button svg {
 }
 .brand strong {
   display: block;
-  font-size: 23px;
-  letter-spacing: -1.1px;
-  line-height: 1.15;
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .brand span {
   font-size: 11px;
@@ -190,23 +191,6 @@ button svg {
   border-radius: 9px;
   color: #46634e;
 }
-.wordmark {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 6px 0;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #5c6b5d;
-  font-size: 12px;
-}
-.wordmark span {
-  font:
-    600 9px "DM Sans",
-    sans-serif;
-  letter-spacing: 1.4px;
-  color: #788278;
-}
 .main-shell {
   margin-left: 218px;
 }
@@ -230,7 +214,6 @@ button svg {
 .library-head,
 .top-actions,
 .subtle,
-.page-eyebrow,
 .hero-label,
 .tempo-buttons,
 .tempo-footer,
@@ -242,8 +225,6 @@ button svg {
 .volume > div > span,
 .lib-name,
 .more-filter,
-.lib-footer,
-.lib-footer > div,
 .speed-line,
 .speed-line > div,
 .song-transport,
@@ -304,18 +285,6 @@ main {
 }
 .page-heading {
   margin: 0 0 24px;
-}
-.page-eyebrow {
-  gap: 8px;
-  color: #58715d;
-  letter-spacing: 2.05px;
-  font-size: 10px;
-  font-weight: 700;
-}
-.page-eyebrow i {
-  width: 20px;
-  height: 2px;
-  background: #6a896b;
 }
 .page-heading h1 {
   font-size: clamp(32px, 3vw, 43px);
@@ -503,7 +472,6 @@ main {
 .library-head,
 .volume > div,
 .beat-caption,
-.lib-footer,
 .speed-line {
   justify-content: space-between;
 }
@@ -704,6 +672,17 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   cursor: pointer;
 }
+.lib-table {
+  max-height: clamp(255px, 53dvh, 440px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: #a0b29b #f4f6f1;
+  scroll-padding-top: 30px;
+}
+.lib-table:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
 .lib-labels,
 .lib-row {
   display: grid;
@@ -715,6 +694,9 @@ input[type="range"]::-moz-range-thumb {
   padding: 0 25px;
 }
 .lib-labels {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   font-size: 10px;
   color: #758173;
   background: #f4f6f1;
@@ -821,14 +803,6 @@ input[type="range"]::-moz-range-thumb {
   height: 19px;
   background: #537851;
   color: white;
-}
-.lib-footer {
-  padding: 9px 21px;
-  color: #6c796e;
-  font-size: 11px;
-}
-.lib-footer > div {
-  gap: 10px;
 }
 .round-icon {
   display: inline-grid;
@@ -1153,9 +1127,15 @@ input[type="range"]::-moz-range-thumb {
   }
   .brand {
     margin-left: 4px;
+    gap: 8px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+    flex: none;
   }
   .brand strong {
-    font-size: 21px;
+    font-size: 14px;
   }
   .rhythm-grid {
     grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
@@ -1219,9 +1199,6 @@ input[type="range"]::-moz-range-thumb {
   .lib-row {
     grid-template-columns: 35px 1fr 90px 18px;
     padding-inline: 16px;
-  }
-  .side-foot .wordmark span {
-    font-size: 8px;
   }
 }
 @media (max-width: 720px) {
@@ -1376,9 +1353,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .song-card {
     min-height: 243px;
-  }
-  .brand strong {
-    font-size: 23px;
   }
   .song-volume {
     margin: 16px 0;

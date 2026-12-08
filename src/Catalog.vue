@@ -3,7 +3,6 @@ import { ref, computed, watch } from "vue";
 import {
   Search,
   ListMusic,
-  ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
   Check,
@@ -15,10 +14,9 @@ import {
 } from "lucide-vue-next";
 const props = defineProps({ items: Array, selected: Number, kind: String });
 const emit = defineEmits(["select"]);
-const query = ref(""),
-  group = ref(""),
-  page = ref(1),
-  size = 6;
+const query = ref("");
+const group = ref("");
+const scroll = ref(null);
 const groups = computed(() => [...new Set(props.items.map((x) => x.group_zh))]);
 const isSong = computed(() => props.kind === "song");
 const filtered = computed(() =>
@@ -30,13 +28,12 @@ const filtered = computed(() =>
       ),
   ),
 );
-const pages = computed(() =>
-  Math.max(1, Math.ceil(filtered.value.length / size)),
-);
-const rows = computed(() =>
-  filtered.value.slice((page.value - 1) * size, page.value * size),
-);
-watch([query, group, () => props.items], () => (page.value = 1));
+watch(groups, (next) => {
+  if (group.value && !next.includes(group.value)) group.value = "";
+});
+watch([query, group, () => props.items], () => {
+  if (scroll.value) scroll.value.scrollTop = 0;
+});
 const icons = [AudioLines, Drum, Disc3, Music2, Piano];
 const index = (i) => String(i).padStart(3, "0");
 </script>
@@ -76,21 +73,21 @@ const index = (i) => String(i).padStart(3, "0");
         :class="{ chosen: group && !groups.slice(0, 4).includes(group) }"
         ><SlidersHorizontal :size="13" />{{
           group && !groups.slice(0, 4).includes(group) ? group : "更多分类"
-        }}<select v-model="group" aria-label="选择节奏分类">
+        }}<select v-model="group" aria-label="选择分类">
           <option value="">全部分类</option>
           <option v-for="name in groups" :key="name">{{ name }}</option>
         </select></label
       >
     </div>
-    <div class="lib-table" role="list">
+    <div ref="scroll" class="lib-table" role="region" :aria-label="isSong ? '曲目列表' : '节奏列表'" tabindex="0">
       <div class="lib-labels">
         <span>编号</span><span>{{ isSong ? "曲目名称" : "节奏名称" }}</span
         ><span>分类</span><span></span>
       </div>
       <button
-        v-for="item in rows"
+        v-for="item in filtered"
         :key="item.id"
-        role="listitem"
+        type="button"
         class="lib-row"
         :class="{ active: item.id === selected }"
         @click="emit('select', item)"
@@ -110,7 +107,7 @@ const index = (i) => String(i).padStart(3, "0");
             :size="15"
         /></span>
       </button>
-      <div v-if="!rows.length" class="empty">
+      <div v-if="!filtered.length" class="empty">
         没有找到匹配的{{ isSong ? "曲目" : "节奏" }}。<button
           class="text-btn"
           @click="
@@ -122,33 +119,5 @@ const index = (i) => String(i).padStart(3, "0");
         </button>
       </div>
     </div>
-    <footer class="lib-footer">
-      <span
-        >{{
-          filtered.length
-            ? `${(page - 1) * size + 1}–${Math.min(page * size, filtered.length)}`
-            : "0"
-        }}
-        / {{ filtered.length }}</span
-      >
-      <div>
-        <button
-          class="round-icon"
-          :disabled="page === 1"
-          aria-label="上一页"
-          @click="page--"
-        >
-          <ChevronLeft /></button
-        ><span>{{ page }} / {{ pages }}</span
-        ><button
-          class="round-icon"
-          :disabled="page >= pages"
-          aria-label="下一页"
-          @click="page++"
-        >
-          <ChevronRight />
-        </button>
-      </div>
-    </footer>
   </section>
 </template>

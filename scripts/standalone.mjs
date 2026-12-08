@@ -12,7 +12,6 @@ const mime = {
 };
 const files = [
   "mark.svg",
-  "art/metronome.webp",
   "audio/click1.wav",
   "audio/click2.wav",
 ];

@@ -1,6 +1,6 @@
-import MidiPackage from "@tonejs/midi";
+import * as MidiPackage from "@tonejs/midi";
 import { assetUrl } from "./assets.js";
-const { Midi } = MidiPackage;
+const { Midi } = MidiPackage.default ?? MidiPackage;
 
 export function createAudio(onBeat, onSongTime, onSongEnd) {
   let ctx,
@@ -8,6 +8,7 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     songGain,
     clicks,
     metroClock,
+    metroAnchor,
     songClock,
     beat = 0;
   let score,
@@ -17,6 +18,15 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     rate = 1,
     request = 0;
   const voices = new Set();
+  const pendingClicks = [];
+  const metroSources = new Set();
+  function audibleTime() {
+    const stamp = ctx.getOutputTimestamp?.();
+    if (stamp?.contextTime > 0 && stamp.performanceTime > 0) {
+      return Math.min(ctx.currentTime, stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000);
+    }
+    return Math.max(0, ctx.currentTime - (ctx.baseLatency ?? 0) - (ctx.outputLatency ?? 0));
+  }
   async function activate() {
     if (!ctx) {
       ctx = new AudioContext();
@@ -42,7 +52,17 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   function stopMetro() {
     clearInterval(metroClock);
     metroClock = null;
+    metroAnchor = null;
+    pendingClicks.length = 0;
+    for (const source of metroSources) source.stop();
+    metroSources.clear();
     beat = 0;
+  }
+  function updateAudibleBeat(now) {
+    while (pendingClicks.length && pendingClicks[0].start <= now) {
+      metroAnchor = pendingClicks.shift();
+      onBeat(metroAnchor.beat);
+    }
   }
   async function metro(settings) {
     const token = ++request;
@@ -58,21 +78,30 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     const samples = await clicks;
     if (token !== request) return;
     stopMetro();
-    let next = ctx.currentTime;
+    let next = ctx.currentTime + 0.018;
+    let side = 1;
     const run = () => {
+      updateAudibleBeat(audibleTime());
+      const now = ctx.currentTime;
+      if (now + 0.032 < next) return;
       const { bpm, beats, denominator, level, max } = settings();
-      if (ctx.currentTime < next) return;
-      // Avoid catch-up bursts after the browser has suspended a background tab.
-      if (ctx.currentTime - next > 0.15) next = ctx.currentTime;
+      const interval = ((60 / bpm) * 4) / denominator;
+      const when = Math.max(next, now + 0.006);
       beat %= beats;
       volume("rhythm", level, max);
       const src = ctx.createBufferSource();
       src.buffer = samples[beat ? 1 : 0];
       src.connect(rhythmGain);
-      src.start();
-      onBeat(beat);
+      metroSources.add(src);
+      src.onended = () => {
+        metroSources.delete(src);
+        src.disconnect();
+      };
+      src.start(when);
+      next = when + interval;
+      pendingClicks.push({ start: when, end: next, side, beat });
+      side = -side;
       beat = (beat + 1) % beats;
-      next += ((60 / bpm) * 4) / denominator;
     };
     run();
     metroClock = setInterval(run, 10);
@@ -176,6 +205,12 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   }
   return {
     metro,
+    metroFrame() {
+      if (!metroClock) return null;
+      const now = audibleTime();
+      const active = pendingClicks.findLast(click => click.start <= now) ?? metroAnchor;
+      return active && { now, ...active };
+    },
     song,
     volume,
     seek(seconds) {

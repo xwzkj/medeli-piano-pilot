@@ -184,22 +184,30 @@ function mockPiano({ badEnd = false, silent = false, legacy = false, withRespons
   const gatt = { connected: false, async connect() { this.connected = true; return this; }, disconnect() { this.connected = false; }, async getPrimaryService(uuid) {
     assert.equal(uuid, '03b80e5a-ede8-4b33-a751-6ce34ec4c700'); return { async getCharacteristic(id) { assert.equal(id, '7772e5db-3868-4112-a1a9-f2669d106bf3'); return io; } };
   } };
-  Object.assign(device, { gatt, name: 'Piano' });
+  Object.assign(device, { gatt, id: 'piano-browser-id', name: 'Piano' });
+  const sendBluetooth = bytes => {
+    for (const p of blePackets(bytes)) {
+      const v = new Uint8Array(p.length + 4); v.set(p, 2); io.value = new DataView(v.buffer, 2, p.length);
+      io.dispatchEvent(new Event('characteristicvaluechanged'));
+    }
+  };
   const nav = {
     async requestMIDIAccess(options) {
       assert.deepEqual(options, { sysex: true });
       sendToApp = data => input.dispatchEvent(Object.assign(new Event('midimessage'), { data }));
       return access;
     },
-    bluetooth: { async requestDevice(options) {
-      assert.ok(options.acceptAllDevices); sendToApp = bytes => {
-        for (const p of blePackets(bytes)) {
-          const v = new Uint8Array(p.length + 4); v.set(p, 2); io.value = new DataView(v.buffer, 2, p.length);
-          io.dispatchEvent(new Event('characteristicvaluechanged'));
-        }
-      };
-      return device;
-    } },
+    bluetooth: {
+      async requestDevice(options) {
+        assert.ok(options.acceptAllDevices);
+        sendToApp = sendBluetooth;
+        return device;
+      },
+      async getDevices() {
+        sendToApp = sendBluetooth;
+        return [{ id: 'other', name: 'Another Piano' }, device];
+      },
+    },
   };
   return { nav, log, starts, send, gatt, device, tables, input, access };
 }
@@ -235,6 +243,50 @@ for (const transport of ['usb', 'ble-response', 'ble-no-response']) test(`comple
   if (transport === 'usb') { piano.input.state = 'disconnected'; piano.access.dispatchEvent(new Event('statechange')); }
   else { piano.device.dispatchEvent(new Event('gattserverdisconnected')); assert.equal(piano.gatt.connected, false); }
   assert.equal(events.at(-1).phase, 'disconnected');
+});
+
+test('BLE reconnect reuses the successful device in memory and through its saved browser ID', async () => {
+  const piano = mockPiano(), events = [];
+  let saved, chooserCount = 0;
+  const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const pick = piano.nav.bluetooth.requestDevice;
+  piano.nav.bluetooth.requestDevice = options => { chooserCount++; return pick(options); };
+  const create = () => createPianoDevice({ storage, navigator: piano.nav, packetIntervalMs: 0, onEvent: e => events.push(e) });
+  const initial = create();
+  assert.equal(initial.previousBluetoothName, '');
+  await initial.connectBluetooth();
+  assert.equal(initial.previousBluetoothName, 'ABC');
+  assert.equal(JSON.parse(saved).id, piano.device.id);
+  assert.ok(events.some(e => e.phase === 'choosing'));
+  assert.ok(events.some(e => e.phase === 'tables' && e.table === 'voices' && e.received > 0));
+  assert.ok(events.some(e => e.phase === 'snapshots'));
+  piano.device.dispatchEvent(new Event('gattserverdisconnected'));
+  assert.equal(events.at(-1).phase, 'disconnected');
+  await initial.reconnectBluetooth();
+  await initial.disconnect();
+
+  const reloaded = create();
+  assert.equal(reloaded.previousBluetoothName, 'ABC');
+  assert.equal((await reloaded.reconnectBluetooth()).deviceId, 'ABC_1234');
+  await reloaded.disconnect();
+  assert.ok(events.some(e => e.phase === 'reconnecting' && e.name === 'ABC'));
+  assert.ok(events.some(e => e.phase === 'closing'));
+  piano.nav.bluetooth.getDevices = async () => [{ id: 'other', name: 'Another Piano' }];
+  await assert.rejects(create().reconnectBluetooth(), /重新选择/);
+  assert.equal(chooserCount, 1);
+});
+
+test('dismissing the native BLE picker returns to disconnected and allows another selection', async () => {
+  const piano = mockPiano(), events = [];
+  const pick = piano.nav.bluetooth.requestDevice;
+  piano.nav.bluetooth.requestDevice = async () => { throw new DOMException('No device selected', 'NotFoundError'); };
+  const device = createPianoDevice({ navigator: piano.nav, packetIntervalMs: 0, onEvent: e => events.push(e) });
+  await assert.rejects(device.connectBluetooth(), /未选择蓝牙钢琴/);
+  assert.equal(events.at(-1).phase, 'disconnected');
+  assert.equal(device.previousBluetoothName, '');
+  piano.nav.bluetooth.requestDevice = pick;
+  await device.connectBluetooth();
+  await device.disconnect();
 });
 
 test('checksum failure rejects and leaves the bad table uncached; legacy manifests redownload', async () => {

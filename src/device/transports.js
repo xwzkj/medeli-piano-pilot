@@ -6,11 +6,47 @@ function check(signal) {
   if (signal.aborted) throw new Error('连接已取消');
 }
 
-export async function openBluetooth(nav, { namePrefix, serviceUUID = MIDI_SERVICE } = {}, { signal, frame, lost }, interval) {
-  if (!nav?.bluetooth?.requestDevice) throw new Error('此浏览器或当前页面未提供 Web Bluetooth。请使用支持该功能的浏览器并通过 HTTPS 或 localhost 打开。');
-  const options = namePrefix ? { filters: [{ namePrefix }] } : { acceptAllDevices: true };
-  const device = await nav.bluetooth.requestDevice({ ...options, optionalServices: [serviceUUID] });
+const openingBluetooth = new WeakMap();
+
+export async function openBluetooth(nav, { namePrefix, serviceUUID = MIDI_SERVICE, previous } = {}, { signal, frame, lost, stage }, interval) {
+  const bluetooth = nav?.bluetooth;
+  if (!bluetooth?.requestDevice) throw new Error('此浏览器或当前页面未提供 Web Bluetooth。请使用支持该功能的浏览器并通过 HTTPS 或 localhost 打开。');
+  let device;
+  if (previous) {
+    serviceUUID = previous.serviceUUID || MIDI_SERVICE;
+    stage('reconnecting', { name: previous.name });
+    device = previous.device;
+    if (!device && bluetooth.getDevices) {
+      const granted = await bluetooth.getDevices();
+      device = granted.find(item => item.id === previous.id);
+    }
+    if (!device) throw new Error('无法重用上次的蓝牙授权，请重新选择附近的钢琴。');
+  } else {
+    stage('choosing');
+    const options = namePrefix ? { filters: [{ namePrefix }] } : { acceptAllDevices: true };
+    try {
+      device = await bluetooth.requestDevice({ ...options, optionalServices: [serviceUUID] });
+    } catch (error) {
+      if (error.name === 'NotFoundError') return null;
+      throw error;
+    }
+  }
   check(signal);
+  const name = device.name || previous?.name || '蓝牙钢琴';
+  stage('connecting', { name });
+  // Let an aborted GATT open finish cleaning up before reopening the same handle.
+  const pending = openingBluetooth.get(device);
+  const opened = (async () => {
+    if (pending) await pending.catch(() => {});
+    check(signal);
+    return openGatt(device, serviceUUID, name, { signal, frame, lost }, interval);
+  })();
+  openingBluetooth.set(device, opened);
+  try { return await opened; }
+  finally { if (openingBluetooth.get(device) === opened) openingBluetooth.delete(device); }
+}
+
+async function openGatt(device, serviceUUID, name, { signal, frame, lost }, interval) {
   let io;
   const receive = createBleDecoder(frame);
   const notification = event => {
@@ -37,7 +73,7 @@ export async function openBluetooth(nav, { namePrefix, serviceUUID = MIDI_SERVIC
     io.addEventListener('characteristicvaluechanged', notification);
     await io.startNotifications(); check(signal);
     let lastWrite = -Infinity;
-    return { name: device.name || '蓝牙钢琴', close, async write(frame) {
+    return { name, bluetooth: { device, id: device.id, name, serviceUUID }, close, async write(frame) {
       for (const packet of blePackets(frame)) {
         const wait = interval - (performance.now() - lastWrite);
         if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
@@ -46,7 +82,11 @@ export async function openBluetooth(nav, { namePrefix, serviceUUID = MIDI_SERVIC
         await write.call(io, packet);
       }
     } };
-  } catch (error) { close(); throw error; }
+  } catch (error) {
+    close();
+    if (error.name === 'NotFoundError') throw new Error('此设备未提供所选的蓝牙 MIDI 服务，请开启钢琴的蓝牙 MIDI 后重新选择设备。', { cause: error });
+    throw error;
+  }
 }
 
 export async function openMidi(access, { inputId, outputId }, { signal, frame, lost }) {

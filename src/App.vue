@@ -32,7 +32,6 @@ const nav = [
   {
     id: "rhythm",
     name: "节拍器",
-    en: "METRONOME",
     icon: Timer,
     view: RhythmPage,
     desc: "选择节奏与速度，找到你的练习节拍。",
@@ -40,7 +39,6 @@ const nav = [
   {
     id: "voice",
     name: "音色编辑",
-    en: "VOICE EDITOR",
     icon: Piano,
     view: VoicePage,
     desc: "选择声部音色，调整钢琴的触感与音效。",
@@ -48,7 +46,6 @@ const nav = [
   {
     id: "favorites",
     name: "收藏",
-    en: "MEMORY BANK",
     icon: Bookmark,
     view: FavoritesPage,
     desc: "保存常用音色配置，在练习时快速调用。",
@@ -56,7 +53,6 @@ const nav = [
   {
     id: "songs",
     name: "歌曲",
-    en: "SONG LIBRARY",
     icon: Music2,
     view: SongPage,
     desc: "浏览内置曲目，选择一首开始聆听或跟弹。",
@@ -64,7 +60,6 @@ const nav = [
   {
     id: "settings",
     name: "设置",
-    en: "SETTINGS",
     icon: Settings2,
     view: SettingsPage,
     desc: "管理钢琴连接、设备选项与应用信息。",
@@ -90,12 +85,13 @@ onMounted(() => {
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", keydown);
   if (new URLSearchParams(location.search).has("name")) studio.openConnection();
+  else studio.restoreBluetooth();
 });
 onBeforeUnmount(() => {
   window.removeEventListener("hashchange", route);
   window.removeEventListener("keydown", keydown);
 });
-watch(current, (x) => (document.title = `${x.name} · Piano Pilot`), {
+watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网页复刻版`), {
   immediate: true,
 });
 </script>
@@ -110,7 +106,7 @@ watch(current, (x) => (document.title = `${x.name} · Piano Pilot`), {
     <aside class="side" :class="{ open: drawer }">
       <div class="brand">
         <img :src="brand" alt="" />
-        <div><strong>Piano Pilot</strong><span>钢琴工作台</span></div>
+        <div><strong>美得理钢琴助手</strong><span>网页复刻版</span></div>
         <button
           class="mobile-only round-icon"
           aria-label="关闭导航"
@@ -144,16 +140,13 @@ watch(current, (x) => (document.title = `${x.name} · Piano Pilot`), {
       <div class="side-foot">
         <div class="mode-card">
           <span class="mode-icon"
-            ><component :is="s.connected ? Cable : Headphones" :size="19"
+            ><component :is="s.connected ? Cable : studio.connectionBusy.value ? Bluetooth : Headphones" :size="19"
           /></span>
           <div>
-            <b>{{ s.connected ? s.deviceName || "钢琴已连接" : "本地模式" }}</b
-            ><small
-              ><i></i>{{ s.connected ? "钢琴已连接" : "使用内置资源" }}</small
-            >
+            <b>{{ s.connected || studio.connectionBusy.value ? s.deviceName || "钢琴" : "本地模式" }}</b>
+            <small><i></i>{{ s.connected || studio.connectionBusy.value ? studio.connectionStatus.value : "使用内置资源" }}</small>
           </div>
         </div>
-        <div class="wordmark">MEDELI<span>PIANO PILOT</span></div>
       </div>
     </aside>
     <div class="main-shell">
@@ -178,17 +171,17 @@ watch(current, (x) => (document.title = `${x.name} · Piano Pilot`), {
             @click="studio.play(s.songPlaying ? 'song' : 'rhythm', false)"
           >
             <Square :size="13" />停止播放</button
-          ><span class="device-status"
+          ><span v-if="!studio.connectionBusy.value" class="device-status" role="status"
             ><i :class="{ online: s.connected }"></i
-            >{{ s.connected ? "设备在线" : "设备未连接" }}</span
+            >{{ s.phase === "ready" ? "设备在线" : "设备未连接" }}</span
           ><button class="connect-btn" @click="studio.openConnection()">
-            <Bluetooth :size="16" />{{ s.connected ? "管理设备" : "连接设备" }}
+            <Bluetooth :size="16" />
+            <span aria-live="polite">{{ studio.connectionBusy.value ? studio.connectionStatus.value : s.connected ? "管理设备" : s.connectionMessage ? "重试连接" : "连接钢琴" }}</span>
           </button>
         </div>
       </header>
       <main>
         <div class="page-heading">
-          <div class="page-eyebrow"><i></i>{{ current.en }}</div>
           <h1>{{ current.name }}</h1>
           <p>{{ current.desc }}</p>
         </div>

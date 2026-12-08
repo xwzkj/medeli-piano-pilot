@@ -19,9 +19,17 @@ const dialog = ref(null),
   busy = ref(false),
   service = ref(""),
   prefix = ref(new URLSearchParams(location.search).get("name") || "");
-const working = computed(
-  () => busy.value || !["disconnected", "ready", "error"].includes(s.phase),
-);
+const working = computed(() => busy.value || studio.connectionBusy.value);
+const connectionError = computed(() => err.value || s.connectionMessage);
+function connectBluetooth() {
+  return run(() => studio.device.connectBluetooth({
+    namePrefix: prefix.value.trim() || undefined,
+    serviceUUID: service.value.trim() || undefined,
+  }));
+}
+function cancelConnection() {
+  studio.disconnect();
+}
 const slotLabel = (i) =>
   `${"ABCD"[Math.floor(i / 4)]} · ${String((i % 4) + 1).padStart(2, "0")}`;
 watch(
@@ -44,10 +52,7 @@ async function run(task) {
   try {
     await task();
   } catch (e) {
-    err.value =
-      e.name === "NotFoundError"
-        ? "没有选中设备，可重新选择。"
-        : e.message || "连接失败";
+    if (e.name !== "AbortError") err.value = e.message || "连接失败";
   } finally {
     busy.value = false;
   }
@@ -102,36 +107,37 @@ function accept() {
     </div>
     <template v-if="s.dialog === 'connection'"
       ><h2>连接钢琴</h2>
-      <p>打开钢琴的蓝牙 MIDI，或用 USB 数据线连接电脑。</p>
-      <template v-if="s.connected"
-        ><div class="connection-info">
-          {{ s.deviceName || "钢琴" }} · 已连接
+      <p>开启钢琴的蓝牙 MIDI 并让钢琴靠近电脑，或使用 USB 数据线。</p>
+      <template v-if="studio.connectionBusy.value">
+        <div class="connection-info" role="status">
+          <LoaderCircle class="spin" :size="16" />
+          {{ studio.connectionStatus.value }} {{ s.transfer }}
         </div>
+        <p v-if="s.phase === 'choosing'">请在浏览器的设备列表里选择钢琴。找不到时，请确认钢琴未被其他应用占用。</p>
+        <p v-else-if="s.phase === 'tables' || s.phase === 'snapshots'">同步完成前请保持钢琴开机并靠近电脑。</p>
+        <div v-if="!['choosing', 'closing'].includes(s.phase)" class="modal-actions">
+          <button class="chip-button" @click="cancelConnection">取消连接</button>
+        </div>
+      </template>
+      <template v-else-if="s.connected">
+        <div class="connection-info">{{ s.deviceName || "钢琴" }} · 已连接</div>
+        <div class="modal-actions">
+          <button class="primary" @click="studio.disconnect()">断开连接</button>
+        </div>
+      </template>
+      <template v-else>
         <button
-          class="primary"
-          @click="
-            studio.disconnect();
-            s.dialog = '';
-          "
-        >
-          断开连接
-        </button></template
-      ><template v-else
-        ><button
+          v-if="s.previousBluetoothName"
           class="method"
           :disabled="working"
-          @click="
-            run(() =>
-              studio.device.connectBluetooth({
-                namePrefix: prefix || undefined,
-                serviceUUID: service.trim() || undefined,
-              }),
-            )
-          "
+          @click="run(() => studio.device.reconnectBluetooth())"
         >
-          <Bluetooth /><span><b>蓝牙 MIDI</b><small>选择附近的钢琴</small></span
-          ><span>→</span></button
-        ><button class="method" :disabled="working" @click="midi">
+          <Bluetooth /><span><b>重连蓝牙 MIDI</b><small>{{ s.previousBluetoothName }}</small></span><span>→</span>
+        </button>
+        <button class="method" :disabled="working" @click="connectBluetooth">
+          <Bluetooth /><span><b>{{ s.previousBluetoothName ? '选择其他蓝牙钢琴' : '连接蓝牙 MIDI' }}</b><small>在浏览器中选择附近的钢琴</small></span><span>→</span>
+        </button>
+        <button class="method" :disabled="working" @click="midi">
           <Usb /><span
             ><b>USB MIDI</b
             ><small>{{
@@ -172,13 +178,7 @@ function accept() {
             >自定义服务 UUID<input v-model="service" placeholder="可选"
           /></label>
         </details>
-        <div v-if="working" class="connection-info" role="status">
-          <LoaderCircle class="spin" :size="16" />{{
-            s.connectionMessage || "正在等待设备…"
-          }}
-          {{ s.transfer }}
-        </div>
-        <p v-if="err" class="error" role="alert">{{ err }}</p>
+        <p v-if="connectionError && !working" class="error" role="alert">{{ connectionError }}</p>
         <p class="local-note">
           <Headphones :size="16" />本地模式可试听歌曲与基础节拍。
         </p></template

@@ -25,4 +25,7 @@ function cancel(event) { editing.value = false; draft.value = String(props.value
 .bpm-input::-webkit-inner-spin-button,.bpm-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .bpm-input:hover { background:#808d7920; }
 .bpm-input:focus { outline:2px solid currentColor; }
+@supports (field-sizing: content) {
+  .bpm-input { width:auto; min-width:1ch; field-sizing:content; }
+}
 </style>

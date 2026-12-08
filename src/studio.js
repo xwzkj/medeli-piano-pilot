@@ -100,6 +100,9 @@ export function createStudio() {
     deviceName: "",
     deviceId: "",
     connectionMessage: "",
+    syncTable: "",
+    previousBluetoothName: "",
+    transfer: "",
     dialog: "",
     saveIndex: 0,
     toast: "",
@@ -148,9 +151,17 @@ export function createStudio() {
       state.songSeconds = 0;
     },
   );
+  let deviceBeat;
+  function metronomeFrame() {
+    if (!state.rhythmPlaying) return null;
+    if (!state.connected) return audio.metroFrame();
+    if (deviceBeat) return { ...deviceBeat, now: performance.now() };
+    return null;
+  }
   function stopAudio() {
     soundVersion++;
     audio.stop();
+    deviceBeat = undefined;
     state.rhythmPlaying = false;
     state.songPlaying = false;
     state.rhythmBeat = 0;
@@ -187,7 +198,8 @@ export function createStudio() {
     if (e.type === "status") {
       state.phase = e.phase;
       state.connectionMessage = e.message || "";
-      state.transfer = e.total ? `${e.received ?? 0} / ${e.total}` : "";
+      state.syncTable = e.table || "";
+      state.transfer = e.total ? `${Math.min(Math.floor((e.received ?? 0) * 7 / 8), e.total)} / ${e.total} 字节` : "";
       if (e.phase === "handshake" && !offlineSession) {
         stopAudio();
         offlineSession = Object.fromEntries(Object.keys(fresh()).map(key => [key,state[key]]));
@@ -195,8 +207,9 @@ export function createStudio() {
       if (e.name) state.deviceName = e.name;
       if (e.deviceId) state.deviceId = e.deviceId;
       if (e.phase === "ready") {
+        state.previousBluetoothName = device.previousBluetoothName;
         state.connected = true;
-        state.dialog = "";
+        if (state.dialog === "connection") state.dialog = "";
         loadSlots();
         notify("钢琴已连接并同步");
       }
@@ -216,8 +229,23 @@ export function createStudio() {
       }
       if (patch.splitPoint != null) state.splitLearn = false;
       Object.assign(state, patch);
+      if (patch.rhythmPlaying === false) deviceBeat = undefined;
       if (patch.rhythmPulse != null && state.rhythmMeterNumerator) {
         state.rhythmBeat = (patch.rhythmPulse - 1) % state.rhythmMeterNumerator;
+        if (state.rhythmPlaying && !('rhythmId' in patch)) {
+          const start = performance.now();
+          const quarter = 60000 / state.rhythmTempo;
+          const elapsed = start - deviceBeat?.start;
+          // Observe the hardware beat interval without assuming its meter code.
+          const interval = deviceBeat?.bpm === state.rhythmTempo &&
+            elapsed >= quarter / 5 && elapsed <= quarter * 4 ? elapsed : quarter;
+          deviceBeat = {
+            start,
+            end: start + interval,
+            side: -(deviceBeat?.side ?? -1),
+            bpm: state.rhythmTempo,
+          };
+        }
       }
       if (record.value) {
         state.songDuration = record.value.duration_s;
@@ -230,6 +258,25 @@ export function createStudio() {
     }
   }
   const device = createPianoDevice({ onEvent: deviceEvent });
+  state.previousBluetoothName = device.previousBluetoothName;
+  const connectionBusy = computed(() => !["ready", "disconnected", "error"].includes(state.phase));
+  const connectionStatus = computed(() => {
+    switch (state.phase) {
+      case "choosing": return "等待选择钢琴…";
+      case "reconnecting": return "正在重连钢琴…";
+      case "connecting": return "正在连接设备…";
+      case "handshake": return "正在识别钢琴…";
+      case "tables": {
+        const labels = { voices: "音色目录", rhythms: "节奏目录", tempos: "歌曲速度表", songs: "歌曲目录", config: "设备配置" };
+        return `正在同步${labels[state.syncTable] || "资源清单"}…`;
+      }
+      case "snapshots": return "正在同步钢琴当前状态…";
+      case "ready": return "钢琴已连接";
+      case "closing": return "正在断开连接…";
+      case "error": return "连接失败";
+      default: return "设备未连接";
+    }
+  });
   function send(name, value) {
     if (state.connected)
       return Promise.resolve(device.send(name, value)).catch((e) => {
@@ -332,6 +379,7 @@ export function createStudio() {
       next = force ?? !state[key],
       other = kind === "song" ? "rhythmPlaying" : "songPlaying";
     if (state.connected) {
+      if (kind === "rhythm" || (next && other === "rhythmPlaying")) deviceBeat = undefined;
       if (next && state[other]) {
         send(other, false);
         state[other] = false;
@@ -472,8 +520,11 @@ export function createStudio() {
     catalog,
     cfg,
     device,
+    connectionBusy,
+    connectionStatus,
     change,
     play,
+    metronomeFrame,
     seek,
     tap,
     notify,
@@ -496,6 +547,12 @@ export function createStudio() {
     },
     openConnection() {
       state.dialog = "connection";
+    },
+    restoreBluetooth() {
+      if (state.previousBluetoothName && state.phase === "disconnected") {
+        // The failure status already surfaces recovery instructions in the UI.
+        return device.reconnectBluetooth().catch(() => {});
+      }
     },
     disconnect: () => device.disconnect(),
   };

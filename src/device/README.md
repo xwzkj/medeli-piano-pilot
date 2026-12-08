@@ -12,6 +12,8 @@ const piano = createPianoDevice({ onEvent(event) {
 
 // 蓝牙按钮。可选 {namePrefix, serviceUUID}。
 await piano.connectBluetooth();
+// 在已断开的情况下，重连按钮可调用 await piano.reconnectBluetooth()。
+// 当前页面复用已授权的句柄，刷新后通过 getDevices() 查找保存的浏览器设备 ID。
 // USB 按钮先调用 await piano.listMidiPorts()，让用户选中输入和输出，
 // 再调用 await piano.connectMidi({inputId, outputId})。
 await piano.send('rhythmTempo', 140);
@@ -26,7 +28,7 @@ await piano.disconnect();
 
 | `type` | 主要字段 |
 | --- | --- |
-| `status` | `phase` 依次为 `connecting`、`handshake`、`tables`、`snapshots`、`ready`。主动或意外断开为 `disconnected`，错误为 `error`。身份回报后提供 `deviceId`，失败原因在 `message`。下载时提供 `table`、`received`、`total`，分别表示表名、已收 packed 字节数和固件申报长度。 |
+| `status` | 蓝牙初次选择为 `choosing`，重连查找为 `reconnecting`，随后是 `connecting`、`handshake`、`tables`、`snapshots`、`ready`。主动断开前进入 `closing`，断开及取消选择后为 `disconnected`，失败为 `error`。身份回报后提供 `deviceId`，失败原因在 `message`。下载时提供 `table`、`received`、`total`，分别表示表名、已收 packed 字节数和固件申报长度。 |
 | `catalog` | `catalog.config` 按原始 section 和键组织。`voices`、`rhythms`、`songs` 沿用资源 CSV 字段 `id/group/group_en/group_zh/name_en/name_zh`，带零基 `groupIndex`。歌曲另有 `tempo_idx`。`tempos` 的记录含 `tempo_idx/ppqn/total_ticks/initial_bpm/duration_s/events`，每个变速点是 `{tick,bpm}`。 |
 | `state` | `patch` 是可直接合并的增量。旧快照缺少移调时会省略 `transpose`。收到模式快照后用 `localSupported`、`ledThemeType`、`ledBrightnessSupported` 判断控件是否可用。 |
 | `favourite` | `ok` 为琴回报的调用结果。 |

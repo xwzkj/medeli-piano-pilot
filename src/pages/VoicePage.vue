@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { BookmarkPlus, Check, Layers, Piano, Search, SlidersHorizontal, Split, X } from 'lucide-vue-next'
 import VoiceEditor from './editors/VoiceEditor.vue'
+import { normalizeArtworkName, voiceArtworkStem } from './editors/voiceArtwork.js'
+import catalog from '../data/catalog.json'
 
 const props = defineProps({ studio: { type: Object, required: true } })
 const state = computed(() => props.studio.state)
@@ -32,10 +34,19 @@ watch([selected, voices], ([item]) => { group.value = item?.group ?? groups.valu
 watch(mode, next => { if (next === 'off') part.value = 1 })
 watch(() => state.value.twinova, on => { if (on) { part.value = 1; editorOpen.value = false } })
 const artwork = import.meta.glob('./editors/artwork/*.webp', { eager:true, query:'?url', import:'default' })
-function art(voice) {
-  const stem = String(voice?.name_en || '').trim().toLowerCase().replace(/\s+/g,'_')
-  return artwork[`./editors/artwork/${stem}.webp`]
+const artworkStems = new Map(Object.keys(artwork).map(path => {
+  const stem = path.split('/').at(-1).replace(/\.webp$/, '')
+  return [normalizeArtworkName(stem), stem]
+}))
+for (const voice of catalog.voices) {
+  const stem = artworkStems.get(normalizeArtworkName(voice.name_en))
+  if (stem && voice.name_zh) artworkStems.set(normalizeArtworkName(voice.name_zh), stem)
 }
+const pictures = computed(() => new Map(voices.value.map(voice => {
+  const stem = voiceArtworkStem(voice, artworkStems)
+  return [voice.id, artwork[`./editors/artwork/${stem}.webp`]]
+})))
+const art = voice => pictures.value.get(voice?.id)
 const picture = computed(() => art(selected.value))
 function changeMode(next) {
   if (next === mode.value || state.value.twinova || (next === 'split' && state.value.recording)) return
@@ -103,7 +114,7 @@ const labelFor = voice => voice?.name_zh || voice?.name_en || '未选择音色'
 .voice-stage { position:relative; overflow:hidden; isolation:isolate; background:#213e37; min-height:203px; color:#fff; display:flex; align-items:center; }
 .stage-image { position:absolute; z-index:-1; inset:0 0 0 33%; display:flex; align-items:center; justify-content:center; color:#afc1af; background:#365545; }
 .stage-image.has-art::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#213e37,rgba(33,62,55,.35) 36%,transparent 70%); }
-.stage-image img { height:100%; width:100%; object-fit:cover; object-position:center 40%; filter:saturate(.66); }
+.stage-image img { position:absolute; inset:0; display:block; height:100%; width:100%; max-width:none; object-fit:cover; object-position:center 40%; filter:saturate(.66); }
 .stage-info { padding:25px 30px; position:relative; z-index:1; max-width:72%; }.stage-kicker { display:flex; align-items:center; gap:8px; font-size:12px; color:#d2e4d1; font-weight:600; }.stage-kicker i { width:6px; height:6px; background:#b1d4ac; border-radius:50%; }
 .stage-info h2 { margin:12px 0 3px; color:#fffdf4; font-size:clamp(25px,3vw,36px); line-height:1.25; letter-spacing:-.04em; text-wrap:balance; }.stage-info p { margin:0; color:#dce4d7; font-size:14px; letter-spacing:.025em; }
 .edit-button { margin-top:18px; padding:8px 14px; font-size:13px; border:0; font-weight:600; gap:7px; color:#263e2e; background:#e2ecd8; border-radius:100px; }.edit-button:hover { background:white; }
