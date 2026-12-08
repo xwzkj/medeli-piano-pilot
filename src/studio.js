@@ -101,7 +101,6 @@ export function createStudio() {
     deviceId: "",
     connectionMessage: "",
     syncTable: "",
-    previousBluetoothName: "",
     transfer: "",
     dialog: "",
     saveIndex: 0,
@@ -207,7 +206,6 @@ export function createStudio() {
       if (e.name) state.deviceName = e.name;
       if (e.deviceId) state.deviceId = e.deviceId;
       if (e.phase === "ready") {
-        state.previousBluetoothName = device.previousBluetoothName;
         state.connected = true;
         if (state.dialog === "connection") state.dialog = "";
         loadSlots();
@@ -258,12 +256,10 @@ export function createStudio() {
     }
   }
   const device = createPianoDevice({ onEvent: deviceEvent });
-  state.previousBluetoothName = device.previousBluetoothName;
   const connectionBusy = computed(() => !["ready", "disconnected", "error"].includes(state.phase));
   const connectionStatus = computed(() => {
     switch (state.phase) {
       case "choosing": return "等待选择钢琴…";
-      case "reconnecting": return "正在重连钢琴…";
       case "connecting": return "正在连接设备…";
       case "handshake": return "正在识别钢琴…";
       case "tables": {
@@ -547,12 +543,6 @@ export function createStudio() {
     },
     openConnection() {
       state.dialog = "connection";
-    },
-    restoreBluetooth() {
-      if (state.previousBluetoothName && state.phase === "disconnected") {
-        // The failure status already surfaces recovery instructions in the UI.
-        return device.reconnectBluetooth().catch(() => {});
-      }
     },
     disconnect: () => device.disconnect(),
   };

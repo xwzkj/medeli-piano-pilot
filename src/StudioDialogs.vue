@@ -82,7 +82,8 @@ function accept() {
   <dialog
     ref="dialog"
     class="modal"
-    @close="s.dialog = ''"
+    aria-labelledby="studio-dialog-title"
+    @cancel.prevent="s.dialog = ''"
     @click="
       (e) => {
         if (
@@ -106,7 +107,7 @@ function accept() {
       </button>
     </div>
     <template v-if="s.dialog === 'connection'"
-      ><h2>连接钢琴</h2>
+      ><h2 id="studio-dialog-title">连接钢琴</h2>
       <p>开启钢琴的蓝牙 MIDI 并让钢琴靠近电脑，或使用 USB 数据线。</p>
       <template v-if="studio.connectionBusy.value">
         <div class="connection-info" role="status">
@@ -126,16 +127,8 @@ function accept() {
         </div>
       </template>
       <template v-else>
-        <button
-          v-if="s.previousBluetoothName"
-          class="method"
-          :disabled="working"
-          @click="run(() => studio.device.reconnectBluetooth())"
-        >
-          <Bluetooth /><span><b>重连蓝牙 MIDI</b><small>{{ s.previousBluetoothName }}</small></span><span>→</span>
-        </button>
         <button class="method" :disabled="working" @click="connectBluetooth">
-          <Bluetooth /><span><b>{{ s.previousBluetoothName ? '选择其他蓝牙钢琴' : '连接蓝牙 MIDI' }}</b><small>在浏览器中选择附近的钢琴</small></span><span>→</span>
+          <Bluetooth /><span><b>连接蓝牙 MIDI</b><small>在浏览器中选择附近的钢琴</small></span><span>→</span>
         </button>
         <button class="method" :disabled="working" @click="midi">
           <Usb /><span
@@ -181,11 +174,14 @@ function accept() {
         <p v-if="connectionError && !working" class="error" role="alert">{{ connectionError }}</p>
         <p class="local-note">
           <Headphones :size="16" />本地模式可试听歌曲与基础节拍。
-        </p></template
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="chip-button" @click="s.dialog = ''">暂不连接</button>
+        </div></template
       ></template
     >
     <form v-else @submit.prevent="accept">
-      <h2>
+      <h2 id="studio-dialog-title">
         {{
           s.dialog === "save"
             ? "保存音色配置"

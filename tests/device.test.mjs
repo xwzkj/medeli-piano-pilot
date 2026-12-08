@@ -203,10 +203,7 @@ function mockPiano({ badEnd = false, silent = false, legacy = false, withRespons
         sendToApp = sendBluetooth;
         return device;
       },
-      async getDevices() {
-        sendToApp = sendBluetooth;
-        return [{ id: 'other', name: 'Another Piano' }, device];
-      },
+      getDevices() { assert.fail('Bluetooth must use the device chooser'); },
     },
   };
   return { nav, log, starts, send, gatt, device, tables, input, access };
@@ -245,35 +242,29 @@ for (const transport of ['usb', 'ble-response', 'ble-no-response']) test(`comple
   assert.equal(events.at(-1).phase, 'disconnected');
 });
 
-test('BLE reconnect reuses the successful device in memory and through its saved browser ID', async () => {
+test('each BLE connection opens the device chooser, including after a dropped connection', async () => {
   const piano = mockPiano(), events = [];
-  let saved, chooserCount = 0;
-  const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  let chooserCount = 0;
   const pick = piano.nav.bluetooth.requestDevice;
   piano.nav.bluetooth.requestDevice = options => { chooserCount++; return pick(options); };
-  const create = () => createPianoDevice({ storage, navigator: piano.nav, packetIntervalMs: 0, onEvent: e => events.push(e) });
+  const create = () => createPianoDevice({ navigator: piano.nav, packetIntervalMs: 0, onEvent: e => events.push(e) });
   const initial = create();
-  assert.equal(initial.previousBluetoothName, '');
   await initial.connectBluetooth();
-  assert.equal(initial.previousBluetoothName, 'ABC');
-  assert.equal(JSON.parse(saved).id, piano.device.id);
-  assert.ok(events.some(e => e.phase === 'choosing'));
+  assert.equal(chooserCount, 1);
   assert.ok(events.some(e => e.phase === 'tables' && e.table === 'voices' && e.received > 0));
   assert.ok(events.some(e => e.phase === 'snapshots'));
   piano.device.dispatchEvent(new Event('gattserverdisconnected'));
   assert.equal(events.at(-1).phase, 'disconnected');
-  await initial.reconnectBluetooth();
+  await initial.connectBluetooth();
+  assert.equal(chooserCount, 2);
   await initial.disconnect();
+  assert.ok(events.some(e => e.phase === 'closing'));
 
   const reloaded = create();
-  assert.equal(reloaded.previousBluetoothName, 'ABC');
-  assert.equal((await reloaded.reconnectBluetooth()).deviceId, 'ABC_1234');
+  assert.equal((await reloaded.connectBluetooth()).deviceId, 'ABC_1234');
   await reloaded.disconnect();
-  assert.ok(events.some(e => e.phase === 'reconnecting' && e.name === 'ABC'));
-  assert.ok(events.some(e => e.phase === 'closing'));
-  piano.nav.bluetooth.getDevices = async () => [{ id: 'other', name: 'Another Piano' }];
-  await assert.rejects(create().reconnectBluetooth(), /重新选择/);
-  assert.equal(chooserCount, 1);
+  assert.equal(chooserCount, 3);
+  assert.equal(events.filter(e => e.phase === 'choosing').length, 3);
 });
 
 test('dismissing the native BLE picker returns to disconnected and allows another selection', async () => {
@@ -283,7 +274,6 @@ test('dismissing the native BLE picker returns to disconnected and allows anothe
   const device = createPianoDevice({ navigator: piano.nav, packetIntervalMs: 0, onEvent: e => events.push(e) });
   await assert.rejects(device.connectBluetooth(), /未选择蓝牙钢琴/);
   assert.equal(events.at(-1).phase, 'disconnected');
-  assert.equal(device.previousBluetoothName, '');
   piano.nav.bluetooth.requestDevice = pick;
   await device.connectBluetooth();
   await device.disconnect();

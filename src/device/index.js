@@ -16,24 +16,9 @@ function identity(d) {
   return { name, deviceId: `${name}_${Array.from(d.slice(n + 4, n + 8)).join('')}` };
 }
 
-const LAST_BLUETOOTH_KEY = 'piano-pilot:bluetooth:1';
-
-// Per-session promises, TX queue, timers and transport listeners never cross reconnects.
-export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalThis.navigator, storage, cache = createTableCache(), timeoutMs = 7000, packetIntervalMs = 50 } = {}) {
-  let session, midiAccess, previousBluetooth;
-  try {
-    const saved = JSON.parse((storage ?? globalThis.localStorage)?.getItem(LAST_BLUETOOTH_KEY) ?? 'null');
-    if (typeof saved?.id === 'string' && saved.id && typeof saved.name === 'string') previousBluetooth = saved;
-  } catch { /* Storage is optional; the same page can still reconnect. */ }
-
-  function rememberBluetooth(s) {
-    if (!s.link.bluetooth) return;
-    const { id, serviceUUID } = s.link.bluetooth;
-    previousBluetooth = { ...s.link.bluetooth, name: s.name };
-    try {
-      if (id) (storage ?? globalThis.localStorage)?.setItem(LAST_BLUETOOTH_KEY, JSON.stringify({ id, name: s.name, serviceUUID }));
-    } catch { /* Keep the browser handle for this page. */ }
-  }
+// Each connection owns its promises, TX queue, timers and transport listeners.
+export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalThis.navigator, cache = createTableCache(), timeoutMs = 7000, packetIntervalMs = 50 } = {}) {
+  let session, midiAccess;
   const live = s => session === s;
   function status(s, phase, extra = {}) {
     s.phase = phase;
@@ -148,7 +133,6 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
         s.snapshots.add(sub); progress(s);
         if (s.snapshots.size === 2) {
           clearTimeout(s.timer);
-          rememberBluetooth(s);
           status(s, 'ready');
           s.resolve({ name: s.name, deviceId: s.deviceId, catalog: s.catalog });
         }
@@ -196,12 +180,7 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
     return session;
   }
   return {
-    get previousBluetoothName() { return previousBluetooth?.name || ''; },
     connectBluetooth: (options = {}) => start(callbacks => openBluetooth(nav, options, callbacks, packetIntervalMs)),
-    reconnectBluetooth() {
-      if (!previousBluetooth) return Promise.reject(new Error('还没有可重连的蓝牙钢琴，请先选择附近的设备。'));
-      return start(callbacks => openBluetooth(nav, { previous: previousBluetooth }, callbacks, packetIntervalMs));
-    },
     async listMidiPorts() {
       const access = await midi();
       const list = ports => Array.from(ports.values()).filter(p => p.state !== 'disconnected').map(({ id, name, manufacturer }) => ({ id, name, manufacturer }));

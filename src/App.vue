@@ -84,12 +84,24 @@ onMounted(() => {
   route();
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", keydown);
-  if (new URLSearchParams(location.search).has("name")) studio.openConnection();
-  else studio.restoreBluetooth();
+  if (!s.connected) studio.openConnection();
 });
 onBeforeUnmount(() => {
   window.removeEventListener("hashchange", route);
   window.removeEventListener("keydown", keydown);
+});
+let connectionPromptPending = false;
+watch([() => s.phase, () => s.dialog], ([phase, dialog], [previousPhase]) => {
+  if ((phase !== "disconnected" && phase !== "error") || dialog === "connection") {
+    connectionPromptPending = false;
+    return;
+  }
+  if (previousPhase === "ready") connectionPromptPending = true;
+  // Let the user finish any open studio dialog before prompting.
+  if (connectionPromptPending && !dialog) {
+    connectionPromptPending = false;
+    studio.openConnection();
+  }
 });
 watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网页复刻版`), {
   immediate: true,
@@ -176,7 +188,7 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
             >{{ s.phase === "ready" ? "设备在线" : "设备未连接" }}</span
           ><button class="connect-btn" @click="studio.openConnection()">
             <Bluetooth :size="16" />
-            <span aria-live="polite">{{ studio.connectionBusy.value ? studio.connectionStatus.value : s.connected ? "管理设备" : s.connectionMessage ? "重试连接" : "连接钢琴" }}</span>
+            <span aria-live="polite">{{ studio.connectionBusy.value ? studio.connectionStatus.value : s.connected ? "管理设备" : "连接钢琴" }}</span>
           </button>
         </div>
       </header>
