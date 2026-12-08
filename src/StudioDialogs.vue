@@ -213,7 +213,7 @@ function accept() {
             <button type="button" class="method ble-choice" @click="studio.device.selectBluetoothCandidate(choice.address)">
               <Bluetooth :size="20" aria-hidden="true" />
               <span><b>{{ choice.name }}</b><small>{{ choice.address }}</small></span>
-              <span aria-hidden="true">→</span>
+              <ChevronRight :size="17" aria-hidden="true" />
             </button>
           </li>
         </ul>
@@ -277,7 +277,9 @@ function accept() {
       <template v-else>
         <p>{{ android ? (hasUsb ? "开启钢琴的蓝牙 MIDI，或使用 USB 数据线连接钢琴与手机或平板。" : "开启钢琴的蓝牙 MIDI，并让钢琴靠近手机。") : "开启钢琴的蓝牙 MIDI 并让钢琴靠近电脑，或使用 USB 数据线。" }}</p>
         <button class="method" :disabled="working" @click="connectBluetooth">
-          <Bluetooth /><span><b>连接蓝牙 MIDI</b><small>{{ android ? '在应用中选择附近的钢琴' : '在浏览器中选择附近的钢琴' }}</small></span><span>→</span>
+          <Bluetooth />
+          <span><b>连接蓝牙 MIDI</b><small>{{ android ? '在应用中选择附近的钢琴' : '在浏览器中选择附近的钢琴' }}</small></span>
+          <ChevronRight :size="17" aria-hidden="true" />
         </button>
         <button v-if="hasUsb" class="method" :disabled="working" @click="openUsbPage">
           <Usb /><span><b>USB MIDI</b><small>查找已连接的 MIDI 端口</small></span><ChevronRight :size="17" aria-hidden="true" />
