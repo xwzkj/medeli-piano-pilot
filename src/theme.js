@@ -3,6 +3,8 @@ import { computed, onScopeDispose, readonly, shallowRef, watch } from 'vue';
 import markSvg from '../public/mark.svg?raw';
 
 export const DEFAULT_THEME_COLOR = '#315e48';
+// The top bar and the phone navigation bar share this surface in style.css.
+const CHROME_SURFACE = '#f1f4ed';
 export const THEME_STORAGE_KEY = 'piano-pilot:theme';
 export const themeKey = Symbol('appearance');
 const HEX_COLOR = /^#[\da-f]{6}$/i;
@@ -138,8 +140,9 @@ export function createTheme(host = window) {
     }
     for (const [key, value] of Object.entries(next ?? {})) root.style.setProperty(key, value);
     const background = next?.['--palette-page-surface'] ?? defaultSurface;
+    const chrome = next?.['--palette-sidebar-surface'] ?? CHROME_SURFACE;
     if (meta) meta.content = background;
-    try { host.PianoPilotAndroid?.setThemeBackground?.(background); } catch { /* The WebView is still themed. */ }
+    try { host.PianoPilotAndroid?.setThemeSurface?.(background, chrome); } catch { /* The WebView is still themed. */ }
   }, { immediate: true, flush: 'sync' });
 
   function save(next) {

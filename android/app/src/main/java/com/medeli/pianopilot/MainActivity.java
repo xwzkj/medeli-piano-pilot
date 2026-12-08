@@ -9,13 +9,19 @@ import android.content.pm.PackageManager;
 import android.content.pm.verify.domain.DomainVerificationManager;
 import android.content.pm.verify.domain.DomainVerificationUserState;
 import android.content.res.AssetManager;
+import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -37,7 +43,11 @@ public class MainActivity extends Activity {
     private static final String LINK_PATH = "/pianoClip/";
     private static final String TAG_SCHEME = "medeli-piano-pilot";
     private static final String TAG_HOST = "connect";
-    private static final int BACKGROUND_COLOR = 0xfff7f8f4;
+    // Page and chrome match the CSS fallbacks so the system bars blend into the app.
+    private static final int PAGE_COLOR = 0xfff7f8f4;
+    private static final int CHROME_COLOR = 0xfff1f4ed;
+    // Navigation buttons before Android 8.1 can only be white, so keep that bar dark.
+    private static final int LEGACY_NAV_COLOR = 0xff20251d;
     private static final Map<String, String> ASSET_HEADERS = java.util.Collections.singletonMap(
             "Content-Security-Policy", "default-src 'self'; script-src 'self'; "
                     + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; "
@@ -60,9 +70,11 @@ public class MainActivity extends Activity {
         pendingName = state == null ? pianoName(getIntent()) : state.getString("pendingPiano", "");
         ble = new BleMidi(this, event -> dispatch("__pianoPilotBleEvent", event.toString()));
         usb = new UsbMidi(this, event -> dispatch("__pianoPilotUsbMidiEvent", event.toString()));
+        getWindow().setBackgroundDrawable(new ColorDrawable(CHROME_COLOR));
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         web = new WebView(this);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
-        web.setBackgroundColor(BACKGROUND_COLOR);
+        web.setBackgroundColor(PAGE_COLOR);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -71,11 +83,12 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new LocalWebClient());
         web.addJavascriptInterface(new PianoBridge(), "PianoPilotAndroid");
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BACKGROUND_COLOR);
+        root.setBackgroundColor(CHROME_COLOR);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         applyInsets(root);
         setContentView(root);
+        applySystemBars(CHROME_COLOR);
         web.loadUrl(START_PAGE);
 
         if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC)) {
@@ -99,6 +112,51 @@ public class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         }
+    }
+
+    @SuppressWarnings("deprecation") // Bar colors still matter below Android 15.
+    private void applySystemBars(int color) {
+        Window window = getWindow();
+        boolean light = isLight(color);
+        // The window background shows through transparent bars on Android 15+.
+        window.setBackgroundDrawable(new ColorDrawable(color));
+        window.setStatusBarColor(color);
+        window.setNavigationBarColor(Build.VERSION.SDK_INT >= 26 ? color : LEGACY_NAV_COLOR);
+        if (Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(false);
+        // Theme attributes for light bars are ignored once edge-to-edge is enforced,
+        // so the icon and gesture-handle appearance must be set on the window.
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller == null) return;
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            controller.setSystemBarsAppearance(light ? mask : 0, mask);
+            return;
+        }
+        View decor = window.getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        decor.setSystemUiVisibility(flags);
+    }
+
+    private static boolean isLight(int color) {
+        double luminance = linear(Color.red(color) / 255.0) * 0.2126
+                + linear(Color.green(color) / 255.0) * 0.7152
+                + linear(Color.blue(color) / 255.0) * 0.0722;
+        return luminance > 0.5;
+    }
+
+    private static double linear(double channel) {
+        return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    }
+
+    private static Integer parseHexColor(String hex) {
+        return hex != null && hex.matches("#[0-9a-fA-F]{6}") ? Color.parseColor(hex) : null;
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -221,15 +279,17 @@ public class MainActivity extends Activity {
             }
             return palette.toString();
         }
-        @JavascriptInterface public void setThemeBackground(String hex) {
-            if (hex == null || !hex.matches("#[0-9a-fA-F]{6}")) return;
-            int color = android.graphics.Color.parseColor(hex);
+        @JavascriptInterface public void setThemeSurface(String pageHex, String chromeHex) {
+            Integer page = parseHexColor(pageHex);
+            Integer chrome = parseHexColor(chromeHex);
+            if (chrome == null) return;
             runOnUiThread(() -> {
                 if (web == null) return;
-                web.setBackgroundColor(color);
+                if (page != null) web.setBackgroundColor(page);
                 if (web.getParent() instanceof FrameLayout) {
-                    ((FrameLayout) web.getParent()).setBackgroundColor(color);
+                    ((FrameLayout) web.getParent()).setBackgroundColor(chrome);
                 }
+                applySystemBars(chrome);
             });
         }
         @JavascriptInterface public String getLaunch() {

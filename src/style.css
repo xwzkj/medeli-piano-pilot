@@ -217,7 +217,7 @@ button svg {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(22px, 3.4vw, 58px);
-  background: var(--palette-sidebar-surface, #f9faf7);
+  background: var(--palette-sidebar-surface, #f1f4ed);
 }
 .breadcrumb,
 .top-actions,
