@@ -19,9 +19,11 @@ const themes = computed(() => {
   return ids.map((id,index) => ({value:index, name:zh[Number(id)-1] || en[Number(id)-1] || `主题 ${index+1}`}))
 })
 const hasControls = computed(() => localSupported.value || hasTheme.value || s.value.ledBrightnessSupported)
-const connecting = computed(() => !['ready','disconnected','error'].includes(s.value.phase))
+const connecting = props.studio.connectionBusy
+const android = props.studio.device.isAndroid
+const hasUsb = props.studio.device.hasUsb
 const cards = [
-  ['guide','连接操作指南','蓝牙 MIDI 与 USB MIDI',BookOpen],
+  ['guide','连接操作指南',hasUsb ? '蓝牙 MIDI 与 USB MIDI' : '蓝牙 MIDI',BookOpen],
   ['about','关于钢琴助手','项目来源与支持的设备',Info],
 ]
 </script>
@@ -29,9 +31,9 @@ const cards = [
   <div class="settings-page">
     <section class="device-card" aria-label="设备连接">
       <div class="device-icon"><Piano :size="32" :stroke-width="1.5" /></div>
-      <div class="device-label"><span><i :class="{online:s.connected}"/>{{ s.connected ? '已连接' : connecting ? '正在连接' : '未连接' }}</span>
+      <div class="device-label"><span><i :class="{online:s.connected}"/>{{ s.connected ? '已连接' : connecting ? (android ? studio.connectionStatus.value : '正在连接') : '未连接' }}</span>
         <h2>{{ s.connected || connecting ? (s.deviceName || '钢琴设备') : '连接你的钢琴' }}</h2>
-        <p>{{ s.connected ? '音色和演奏参数已与设备同步。' : connecting ? (s.connectionMessage || '正在读取设备信息。') : '使用蓝牙或 USB MIDI，在这里调节钢琴。' }}</p>
+        <p>{{ s.connected ? '音色和演奏参数已与设备同步。' : connecting ? (s.connectionMessage || '正在读取设备信息。') : hasUsb ? '使用蓝牙或 USB MIDI，在这里调节钢琴。' : '通过蓝牙 MIDI，在这里调节钢琴。' }}</p>
       </div>
       <button type="button" class="device-action" @click="studio.openConnection()"><Link2 :size="16"/>{{ s.connected ? '管理连接' : connecting ? '查看进度' : '连接钢琴' }}</button>
     </section>

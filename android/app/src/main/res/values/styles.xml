@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">美得理钢琴助手</string>
+    <style name="PianoBaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F8F4</item>
+        <item name="android:colorAccent">#426526</item>
+        <item name="android:statusBarColor">#F7F8F4</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#20251D</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="AppTheme" parent="PianoBaseTheme" />
+</resources>

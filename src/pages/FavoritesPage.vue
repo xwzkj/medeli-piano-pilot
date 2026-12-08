@@ -43,9 +43,11 @@ function voice(id) {
         v-for="(b, i) in ['A', 'B', 'C', 'D']"
         :key="b"
         :class="{ chosen: bank === i }"
+        :aria-label="`记忆库 ${b}`"
+        :aria-pressed="bank === i"
         @click="bank = i"
       >
-        记忆库 {{ b }}
+        <span class="bank-label-prefix">记忆</span>库 {{ b }}
       </button>
     </div>
     <div class="slots-grid">

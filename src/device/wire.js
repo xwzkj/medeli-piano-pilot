@@ -30,6 +30,28 @@ export function blePackets(frame) {
   return packets;
 }
 
+// Native Android MIDI callbacks can split or combine multiple messages.
+export function createMidiSysexDecoder(onFrame) {
+  let pending;
+  return bytes => {
+    for (const byte of bytes) {
+      if (byte >= 0xf8) continue; // Real-time MIDI may interleave with SysEx.
+      if (byte === 0xf0) {
+        pending = [byte];
+      } else if (pending && byte === 0xf7) {
+        pending.push(byte);
+        const completed = Uint8Array.from(pending);
+        pending = undefined;
+        onFrame(completed);
+      } else if (pending && byte < 0x80 && pending.length < 160000) {
+        pending.push(byte);
+      } else {
+        pending = undefined;
+      }
+    }
+  };
+}
+
 // One decoder per GATT session. Keep only SysEx; ignore channel messages and MIDI clock.
 export function createBleDecoder(onFrame) {
   let pending = null;

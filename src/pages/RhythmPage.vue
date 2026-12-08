@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import {
   Gauge,
   Minus,
@@ -19,43 +19,69 @@ const s = studio.state;
 const minTempo = computed(() => studio.cfg.RHYTHM_CFG.R_TEMPO_MIN);
 const maxTempo = computed(() => studio.cfg.RHYTHM_CFG.R_TEMPO_MAX);
 const applyTempo = value => studio.change('rhythmTempo', value);
+const previewTempo = ref(undefined);
+const displayedTempo = computed(() => previewTempo.value ?? s.rhythmTempo);
+const dragHintVisible = ref(false);
+let dragHintTimer;
+function showDragHint() {
+  dragHintVisible.value = true;
+  clearTimeout(dragHintTimer);
+  dragHintTimer = setTimeout(() => { dragHintVisible.value = false; }, 4000);
+}
 const tempoPresets = computed(() => [60, 80, 100, 120, 140].filter(
   tempo => tempo >= minTempo.value && tempo <= maxTempo.value,
 ));
-let hold, holdTimer, repeated = false;
+let hold, suppressClick;
 
 function canStep(direction) {
   return direction < 0 ? s.rhythmTempo > minTempo.value : s.rhythmTempo < maxTempo.value;
 }
-function stepTempo(direction) {
-  if (canStep(direction)) applyTempo(s.rhythmTempo + direction);
+function stepTempo(amount) {
+  if (canStep(amount)) applyTempo(Math.min(maxTempo.value, Math.max(minTempo.value, s.rhythmTempo + amount)));
 }
 function beginHold(event, direction) {
   if (!event.isPrimary || event.button !== 0 || hold) return;
-  repeated = false;
+  suppressClick = undefined;
+  showDragHint();
   if (!canStep(direction)) return;
-  event.currentTarget.setPointerCapture(event.pointerId);
-  hold = event.pointerId;
+  const button = event.currentTarget;
+  const current = { id: event.pointerId, button, repeats: 0, timer: undefined };
+  button.setPointerCapture(current.id);
+  hold = current;
   function repeat() {
-    if (!canStep(direction)) return;
-    repeated = true;
-    stepTempo(direction);
-    holdTimer = setTimeout(repeat, 75);
+    if (hold !== current || !canStep(direction)) return;
+    current.repeats += 1;
+    showDragHint();
+    stepTempo(direction * 10);
+    current.timer = setTimeout(repeat, current.repeats < 3 ? 1000 : 500);
   }
-  holdTimer = setTimeout(repeat, 350);
+  current.timer = setTimeout(repeat, 1000);
 }
 function endHold(event) {
-  if (event?.pointerId != null && hold !== event.pointerId) return;
-  clearTimeout(holdTimer);
+  if (!hold || (event?.pointerId != null && hold.id !== event.pointerId)) return;
+  const { id, button, repeats, timer } = hold;
+  clearTimeout(timer);
   hold = undefined;
+  if (event?.type === 'pointerup') {
+    const { left, right, top, bottom } = button.getBoundingClientRect();
+    const outside = event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+    if (repeats || outside) suppressClick = button;
+  }
+  if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
 }
 function clickStep(event, direction) {
-  if (!repeated || !event.detail) stepTempo(direction);
-  repeated = false;
+  showDragHint();
+  if (event.detail === 0 || suppressClick !== event.currentTarget) stepTempo(direction);
+  suppressClick = undefined;
+}
+function tapTempo() {
+  showDragHint();
+  studio.tap();
 }
 onMounted(() => window.addEventListener('blur', endHold));
 onBeforeUnmount(() => {
   endHold();
+  clearTimeout(dragHintTimer);
   window.removeEventListener('blur', endHold);
 });
 const bpmName = computed(() =>
@@ -75,13 +101,11 @@ const bpmName = computed(() =>
 <template>
   <div class="rhythm-grid">
     <section class="tempo-card">
-      <div class="dial-grid"></div>
-      <div class="dial-rings"></div>
-      <MetronomeInstrument :value="s.rhythmTempo" :min="minTempo" :max="maxTempo" :playing="s.rhythmPlaying" :read-beat="studio.metronomeFrame" @apply="applyTempo" />
+      <MetronomeInstrument :value="s.rhythmTempo" :min="minTempo" :max="maxTempo" :playing="s.rhythmPlaying" :show-guide="dragHintVisible" :read-beat="studio.metronomeFrame" @apply="applyTempo" @preview="previewTempo = $event" />
       <div class="tempo-main">
         <div class="hero-label"><Gauge :size="17" />速度控制</div>
         <div class="big-tempo">
-          <strong><BpmInput :value="s.rhythmTempo" :min="minTempo" :max="maxTempo" label="节拍器 BPM" @apply="applyTempo" /></strong><span>BPM</span>
+          <strong><BpmInput :value="displayedTempo" :min="minTempo" :max="maxTempo" label="节拍器 BPM" @apply="applyTempo" /></strong><span>BPM</span>
         </div>
         <div class="tempo-buttons">
           <button
@@ -92,6 +116,7 @@ const bpmName = computed(() =>
             @pointerup="endHold"
             @pointercancel="endHold"
             @lostpointercapture="endHold"
+            @contextmenu.prevent
             @click="clickStep($event, -1)"
           >
             <Minus :size="17" /></button
@@ -103,10 +128,11 @@ const bpmName = computed(() =>
             @pointerup="endHold"
             @pointercancel="endHold"
             @lostpointercapture="endHold"
+            @contextmenu.prevent
             @click="clickStep($event, 1)"
           >
             <Plus :size="17" /></button
-          ><button class="tap-btn" @click="studio.tap">
+          ><button class="tap-btn" @click="tapTempo">
             <Fingerprint :size="16" />击拍测速
           </button>
         </div>
@@ -204,7 +230,7 @@ const bpmName = computed(() =>
 .tempo-main { width: 57%; box-sizing: border-box; padding-right: 0; }
 .tempo-buttons { flex-wrap: wrap; }
 .big-tempo { gap: 6px; }
-.hero-round { touch-action: manipulation; }
+.hero-round { touch-action: none; user-select: none; -webkit-touch-callout: none; }
 .hero-round[aria-disabled="true"] { opacity: 0.5; cursor: default; }
 .tempo-presets {
   display: flex;

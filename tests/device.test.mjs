@@ -206,7 +206,7 @@ function mockPiano({ badEnd = false, silent = false, legacy = false, withRespons
       getDevices() { assert.fail('Bluetooth must use the device chooser'); },
     },
   };
-  return { nav, log, starts, send, gatt, device, tables, input, access };
+  return { nav, log, starts, send, gatt, device, tables, input, access, fromApp, setOutput(fn) { sendToApp = fn; } };
 }
 const ports = { inputId: 'in', outputId: 'out' };
 for (const transport of ['usb', 'ble-response', 'ble-no-response']) test(`complete ${transport} handshake, retry, tables, cache reuse and disconnect`, async () => {
@@ -301,4 +301,283 @@ test('timeout, chooser cancellation, pending handshake disconnect and stale sess
   await device.disconnect(); await assert.rejects(pending, /关闭/);
   const cancelled = createPianoDevice({ navigator: { bluetooth: { requestDevice: async () => { throw new Error('已取消选择'); } } } });
   await assert.rejects(cancelled.connectBluetooth(), /取消/);
+});
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+function mockAndroid(launch, { usb = false } = {}) {
+  const piano = mockPiano(), events = [], starts = [], cancels = [], remembers = [], writes = [];
+  const selections = [], rescans = [];
+  const host = { document: Object.assign(new EventTarget(), { visibilityState: 'visible' }) };
+  const base64 = packet => Buffer.from(packet).toString('base64');
+  const portList = { inputs: [{ id: 'key-in', name: 'Keys', manufacturer: 'Maker' }], outputs: [{ id: 'key-out', name: 'Keys' }] };
+  let decode, holdSnapshot, releaseSnapshot, deferWrite;
+  function emit(id, type, extras, isUsb = false) {
+    host[isUsb ? '__pianoPilotUsbMidiEvent' : '__pianoPilotBleEvent']({ id, type, ...extras });
+  }
+  function write(id, writeId, data, isUsb = false) {
+    writes.push({ id, writeId });
+    const process = () => {
+      emit(id, 'write', { writeId }, isUsb);
+      if (isUsb) piano.fromApp(Buffer.from(data, 'base64'));
+      else decode(Buffer.from(data, 'base64'));
+    };
+    if (deferWrite) deferWrite({ id, writeId, process });
+    else process();
+  }
+  host.PianoPilotAndroid = {
+    getLaunch() { return JSON.stringify(launch); },
+    start(id, mode, name, serviceUUID) { starts.push({ id, mode, name, serviceUUID }); },
+    selectBluetooth(id, address) { selections.push({ id, address }); },
+    rescanBluetooth(id) { rescans.push(id); },
+    cancel(id) { cancels.push(id); emit(id, 'cancelled'); },
+    remember(id) { remembers.push(id); },
+    write,
+    ...usb && {
+      listUsbMidiPorts: () => JSON.stringify(portList),
+      startUsbMidi(id, inputId, outputId) { starts.push({ id, mode: 'usb', inputId, outputId }); },
+      writeUsbMidi(id, writeId, data) { write(id, writeId, data, true); },
+      cancelUsbMidi(id) { cancels.push(id); },
+    },
+  };
+  const device = createPianoDevice({ host, timeoutMs: 7000, packetIntervalMs: 0, onEvent: e => events.push(e) });
+  function ready({ id, mode } = starts.at(-1)) {
+    decode = createBleDecoder(piano.fromApp);
+    piano.setOutput(frame => {
+      const send = () => {
+        if (mode === 'usb') {
+          emit(id, 'packet', { data: base64(bytes(0x90, 60, 127, ...frame.slice(0, 4))) }, true);
+          emit(id, 'packet', { data: base64(bytes(0xf8, ...frame.slice(4))) }, true);
+        } else {
+          for (const packet of blePackets(frame)) emit(id, 'packet', { data: base64(packet) });
+        }
+      };
+      if (holdSnapshot && frame[5] === 0x41 && frame[6] === 0x12) releaseSnapshot = send;
+      else send();
+    });
+    emit(id, 'ready', { name: 'Piano' }, mode === 'usb');
+  }
+  return { host, device, starts, cancels, remembers, writes, selections, rescans, events, emit, ready, portList, log: piano.log,
+    holdSnapshot: () => { holdSnapshot = true; },
+    releaseSnapshot: () => releaseSnapshot(),
+    deferWrite: fn => { deferWrite = fn; },
+  };
+}
+
+test('Android picker has its own setup budget and persists the BLE address only after full sync', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const app = mockAndroid({ name: '', saved: false });
+  app.device.attachAndroid();
+  assert.equal(app.device.isAndroid, true);
+  assert.equal(app.device.hasUsb, false);
+  assert.deepEqual(app.starts, []);
+  const connecting = app.device.connectBluetooth();
+  const { id, mode, name, serviceUUID } = app.starts[0];
+  assert.deepEqual([mode, name, serviceUUID], ['pick', '', '03b80e5a-ede8-4b33-a751-6ce34ec4c700']);
+  t.mock.timers.tick(60_000);
+  assert.equal(app.events.at(-1).phase, 'choosing');
+  app.emit(id, 'connecting', { name: 'Piano' });
+  t.mock.timers.tick(8000);
+  assert.equal(app.events.at(-1).phase, 'connecting');
+  assert.deepEqual(app.writes, []);
+  app.holdSnapshot();
+  app.ready();
+  await flush();
+  assert.equal(app.events.findLast(event => event.type === 'status').phase, 'snapshots');
+  assert.deepEqual(app.remembers, []);
+  app.releaseSnapshot();
+  assert.equal((await connecting).deviceId, 'ABC_1234');
+  assert.deepEqual(app.remembers, [id]);
+  assert.ok(app.events.some(event => event.phase === 'tables' && event.table === 'voices' && event.received));
+  assert.deepEqual(app.log.slice(-3), [[0, 9, 51, 105], [1, 17], [1, 18]]);
+
+  let writing;
+  app.deferWrite(write => { writing = write; });
+  const command = app.device.send('rhythmTempo', 140);
+  const rejected = assert.rejects(command, /蓝牙已断开/);
+  await flush();
+  app.emit(id, 'write', { writeId: 'stale', error: 'wrong write' });
+  app.emit(id, 'lost', { message: '蓝牙已断开' });
+  await rejected;
+  writing.process();
+  assert.equal(app.events.at(-1).phase, 'reconnecting');
+  app.device.detachAndroid();
+});
+
+test('Android web picker reports candidates, refreshes, and selects only from the current scan', async () => {
+  const app = mockAndroid({ name: '', saved: false });
+  const events = [];
+  const firstAddress = '11:22:33:44:55:66';
+  const secondAddress = 'AA:BB:CC:DD:EE:FF';
+  app.device.attachAndroid();
+  const connecting = app.device.connectBluetooth({ onScan: event => events.push(event) });
+  const { id } = app.starts[0];
+  app.emit(id, 'scan', { scanning: true });
+  app.emit('stale-session', 'candidate', { address: secondAddress, name: 'Stale' });
+  app.device.selectBluetoothCandidate(secondAddress);
+  app.device.rescanBluetooth();
+  assert.deepEqual(app.selections, []);
+  assert.deepEqual(app.rescans, []);
+  app.emit(id, 'candidate', { address: firstAddress, name: 'First piano' });
+  app.emit(id, 'scan', { scanning: false });
+  assert.deepEqual(events, [
+    { type: 'scan', scanning: true },
+    { type: 'candidate', address: firstAddress, name: 'First piano' },
+    { type: 'scan', scanning: false },
+  ]);
+  app.device.rescanBluetooth();
+  assert.deepEqual(app.rescans, [id]);
+  app.emit(id, 'scan', { scanning: true });
+  app.device.selectBluetoothCandidate(firstAddress);
+  assert.deepEqual(app.selections, []);
+  app.emit(id, 'candidate', { address: secondAddress, name: 'Second piano' });
+  app.device.selectBluetoothCandidate(secondAddress);
+  assert.deepEqual(app.selections, [{ id, address: secondAddress }]);
+  app.emit(id, 'connecting', { name: 'Second piano' });
+  app.device.selectBluetoothCandidate(secondAddress);
+  assert.equal(app.selections.length, 1);
+  app.ready();
+  assert.equal((await connecting).deviceId, 'ABC_1234');
+  app.device.detachAndroid();
+});
+
+test('Android web picker cancellation closes the session and the protocol timer starts at native readiness', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const app = mockAndroid({ name: '', saved: false });
+  app.device.attachAndroid();
+  const picking = app.device.connectBluetooth();
+  const first = app.starts[0];
+  await app.device.disconnect();
+  await assert.rejects(picking, { name: 'AbortError' });
+  assert.equal(app.events.at(-1).phase, 'disconnected');
+  app.emit(first.id, 'candidate', { address: 'AA:BB:CC:DD:EE:FF', name: 'Stale' });
+  app.device.selectBluetoothCandidate('AA:BB:CC:DD:EE:FF');
+  assert.deepEqual(app.selections, []);
+
+  const connecting = app.device.connectBluetooth();
+  const { id } = app.starts.at(-1);
+  app.emit(id, 'connecting', { name: 'Silent piano' });
+  t.mock.timers.tick(25000);
+  assert.equal(app.events.at(-1).phase, 'connecting');
+  app.deferWrite(() => {});
+  app.ready();
+  await flush();
+  t.mock.timers.tick(6999);
+  assert.equal(app.events.at(-1).phase, 'handshake');
+  const timeout = assert.rejects(connecting, /等待钢琴响应超时/);
+  t.mock.timers.tick(1);
+  await timeout;
+  assert.deepEqual(app.remembers, []);
+  assert.deepEqual(app.cancels, [first.id, id]);
+  app.device.detachAndroid();
+});
+
+test('Android NFC preempts current sessions, ignores late IDs, and saved retry stops after disconnect', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const app = mockAndroid({ name: 'NFC first', saved: true });
+  app.device.attachAndroid();
+  const initial = app.starts[0];
+  assert.deepEqual([initial.mode, initial.name], ['name', 'NFC first']);
+  app.host.__pianoPilotLaunch('Next piano');
+  const next = app.starts[1];
+  assert.deepEqual([next.mode, next.name, ...app.cancels], ['name', 'Next piano', initial.id]);
+  app.emit(initial.id, 'ready', { name: 'Old piano' });
+  app.emit(initial.id, 'error', { message: 'stale', retryable: true });
+  assert.equal(app.events.at(-1).phase, 'scanning');
+  app.ready();
+  await flush();
+  assert.equal(app.events.at(-1).phase, 'ready');
+
+  app.host.__pianoPilotLaunch('Superseded');
+  app.host.__pianoPilotLaunch('Last NFC piano');
+  await flush();
+  assert.deepEqual(app.starts.map(x => [x.mode, x.name]), [['name', 'NFC first'], ['name', 'Next piano'], ['name', 'Last NFC piano']]);
+  const latest = app.starts.at(-1);
+  app.ready();
+  await flush();
+  assert.equal(app.events.at(-1).phase, 'ready');
+  app.emit(latest.id, 'lost', { message: 'Lost' });
+  assert.equal(app.events.at(-1).retryDelay, 1000);
+  t.mock.timers.tick(1000);
+  assert.deepEqual([app.starts.at(-1).mode, app.starts.at(-1).name], ['saved', '']);
+  await app.device.disconnect();
+  app.host.__pianoPilotForeground();
+  t.mock.timers.tick(120_000);
+  assert.equal(app.starts.length, 4);
+  assert.equal(app.events.at(-1).phase, 'disconnected');
+  app.device.detachAndroid();
+});
+
+test('Android saved retries are capped, pause in background, and resume once with terminal errors surfaced', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const app = mockAndroid({ name: '', saved: true, foreground: false });
+  app.device.attachAndroid();
+  assert.deepEqual(app.starts, []);
+  assert.equal(app.events.at(-1).paused, true);
+  app.host.__pianoPilotForeground();
+  app.host.__pianoPilotForeground();
+  assert.equal(app.starts.length, 1);
+  for (const delay of [1000, 2000, 4000, 8000, 16000, 30000, 30000]) {
+    app.emit(app.starts.at(-1).id, 'error', { retryable: true, message: 'Outside range' });
+    await flush();
+    assert.equal(app.events.at(-1).retryDelay, delay);
+    const count = app.starts.length;
+    t.mock.timers.tick(delay - 1);
+    assert.equal(app.starts.length, count);
+    t.mock.timers.tick(1);
+    assert.equal(app.starts.length, count + 1);
+  }
+  app.emit(app.starts.at(-1).id, 'error', { retryable: true, message: 'Outside range' });
+  await flush();
+  app.host.__pianoPilotBackground();
+  app.host.document.visibilityState = 'hidden';
+  app.host.document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(app.events.at(-1).paused, true);
+  t.mock.timers.tick(120_000);
+  assert.equal(app.starts.length, 8);
+  app.host.__pianoPilotForeground();
+  app.host.document.visibilityState = 'visible';
+  app.host.document.dispatchEvent(new Event('visibilitychange'));
+  app.host.__pianoPilotForeground();
+  assert.equal(app.starts.length, 9);
+  app.emit(app.starts.at(-1).id, 'error', { retryable: false, message: 'No permission' });
+  await flush();
+  assert.equal(app.events.at(-1).message, 'No permission');
+  assert.equal(app.events.at(-1).phase, 'error');
+  app.host.__pianoPilotForeground();
+  t.mock.timers.tick(120_000);
+  assert.equal(app.starts.length, 9);
+  app.device.detachAndroid();
+});
+
+test('Android USB uses raw fragmented MIDI through full sync and can be superseded by NFC', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const app = mockAndroid({ name: '', saved: true }, { usb: true });
+  app.device.attachAndroid();
+  assert.equal(app.device.hasUsb, true);
+  assert.deepEqual(await app.device.listMidiPorts(), app.portList);
+  const ble = app.starts[0];
+  const connect = app.device.connectMidi({ inputId: 'key-in', outputId: 'key-out' });
+  const { mode, id, inputId, outputId } = app.starts[1];
+  assert.deepEqual([mode, inputId, outputId], ['usb', 'key-in', 'key-out']);
+  assert.deepEqual(app.cancels, [ble.id]);
+  app.emit(ble.id, 'lost', { message: 'stale BLE' });
+  app.ready();
+  assert.equal((await connect).deviceId, 'ABC_1234');
+  assert.deepEqual(app.remembers, []);
+  await app.device.send('rhythmTempo', 140);
+  app.emit(id, 'lost', { message: 'USB removed' }, true);
+  assert.equal(app.events.at(-1).message, 'USB removed');
+  app.host.__pianoPilotForeground();
+  t.mock.timers.tick(120_000);
+  assert.equal(app.starts.length, 2);
+
+  const again = app.device.connectMidi({ inputId: 'key-in', outputId: 'key-out' });
+  const secondUsb = app.starts.at(-1);
+  app.ready();
+  await again;
+  app.host.__pianoPilotLaunch('NFC');
+  await flush();
+  assert.deepEqual(app.cancels, [ble.id, secondUsb.id]);
+  assert.deepEqual([app.starts.at(-1).mode, app.starts.at(-1).name], ['name', 'NFC']);
+  app.device.detachAndroid();
 });

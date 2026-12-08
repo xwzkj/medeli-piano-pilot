@@ -85,8 +85,10 @@ onMounted(() => {
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", keydown);
   if (!s.connected) studio.openConnection();
+  studio.device.attachAndroid();
 });
 onBeforeUnmount(() => {
+  studio.device.detachAndroid();
   window.removeEventListener("hashchange", route);
   window.removeEventListener("keydown", keydown);
 });
@@ -103,7 +105,7 @@ watch([() => s.phase, () => s.dialog], ([phase, dialog], [previousPhase]) => {
     studio.openConnection();
   }
 });
-watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网页复刻版`), {
+watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手`), {
   immediate: true,
 });
 </script>
@@ -118,7 +120,7 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
     <aside class="side" :class="{ open: drawer }">
       <div class="brand">
         <img :src="brand" alt="" />
-        <div><strong>美得理钢琴助手</strong><span>网页复刻版</span></div>
+        <strong>美得理钢琴助手</strong>
         <button
           class="mobile-only round-icon"
           aria-label="关闭导航"
@@ -135,9 +137,7 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
           :aria-current="s.page === n.id ? 'page' : undefined"
           :class="{ active: s.page === n.id }"
           @click.prevent="go(n.id)"
-          ><component :is="n.icon" :size="19" /><span>{{ n.name }}</span
-          ><i v-if="s.page === n.id"></i
-        ></a>
+          ><component :is="n.icon" :size="19" /><span>{{ n.name }}</span></a>
       </nav>
       <div class="nav-divider"></div>
       <div class="nav-section">设备</div>
@@ -145,9 +145,9 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
         <a
           href="#settings"
           :class="{ active: s.page === 'settings' }"
+          :aria-current="s.page === 'settings' ? 'page' : undefined"
           @click.prevent="go('settings')"
-          ><Settings2 :size="19" />设置<i v-if="s.page === 'settings'"></i
-        ></a>
+          ><Settings2 :size="19" />设置</a>
       </nav>
       <div class="side-foot">
         <div class="mode-card">
@@ -167,11 +167,12 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
           <button
             class="mobile-only round-icon"
             aria-label="打开导航"
+            :aria-expanded="drawer"
             @click="drawer = true"
           >
             <Menu /></button
-          ><PanelLeft class="desktop-icon" :size="16" /><span>工作台</span
-          ><ChevronRight :size="14" /><b>{{ current.name }}</b>
+          ><PanelLeft class="desktop-icon" :size="16" /><span class="workspace-label">工作台</span
+          ><ChevronRight class="breadcrumb-separator" :size="14" /><b>{{ current.name }}</b>
         </div>
         <div class="top-actions">
           <button
@@ -179,10 +180,11 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
               (s.rhythmPlaying && s.page !== 'rhythm') ||
               (s.songPlaying && s.page !== 'songs')
             "
-            class="chip-button"
+            class="chip-button stop-playback"
+            aria-label="停止播放"
             @click="studio.play(s.songPlaying ? 'song' : 'rhythm', false)"
           >
-            <Square :size="13" />停止播放</button
+            <Square :size="13" aria-hidden="true" /><span>停止播放</span></button
           ><span v-if="!studio.connectionBusy.value" class="device-status" role="status"
             ><i :class="{ online: s.connected }"></i
             >{{ s.phase === "ready" ? "设备在线" : "设备未连接" }}</span
@@ -200,6 +202,19 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手-网�
         <component :is="current.view" :studio="studio" />
       </main>
     </div>
+    <mdui-navigation-bar class="bottom-nav" role="navigation" aria-label="工作空间" label-visibility="labeled" :value="s.page">
+      <mdui-navigation-bar-item
+        v-for="n in nav.slice(0, 4)"
+        :key="n.id"
+        :value="n.id"
+        :href="`#${n.id}`"
+        :aria-current="s.page === n.id ? 'page' : undefined"
+        @click.prevent="go(n.id)"
+      >
+        <component :is="n.icon" slot="icon" :size="24" aria-hidden="true" />
+        {{ n.name }}
+      </mdui-navigation-bar-item>
+    </mdui-navigation-bar>
     <StudioDialogs :studio="studio" /><Transition name="fade"
       ><div v-if="s.toast" class="toast" role="status">
         <AudioLines :size="16" />{{ s.toast

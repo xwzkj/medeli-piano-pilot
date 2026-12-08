@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application' version '8.11.2'
+}
+
+def webRoot = rootProject.layout.projectDirectory.dir('..')
+def webBundle = layout.buildDirectory.dir('generated/pianoWeb')
+
+def buildPianoWeb = tasks.register('buildPianoWeb', Exec) {
+    workingDir webRoot.asFile
+    inputs.files(webRoot.files('package.json', 'package-lock.json', 'index.html', 'vite.config.js'))
+    inputs.dir(webRoot.dir('src'))
+    inputs.dir(webRoot.dir('public'))
+    outputs.dir(webBundle)
+    doFirst {
+        def vite = webRoot.file('node_modules/vite/bin/vite.js').asFile
+        if (!vite.isFile()) throw new GradleException('Run npm ci in the project root first.')
+        commandLine 'node', vite.absolutePath, 'build', '--outDir', webBundle.get().asFile.absolutePath, '--emptyOutDir'
+    }
+}
+
+android {
+    namespace 'com.medeli.pianopilot'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.medeli.pianopilot'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir(webBundle)
+}
+
+tasks.named('preBuild').configure { dependsOn(buildPianoWeb) }

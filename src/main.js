@@ -4,6 +4,8 @@ import "mdui/components/button.js";
 import "mdui/components/slider.js";
 import "mdui/components/switch.js";
 import "mdui/components/dialog.js";
+import "mdui/components/navigation-bar.js";
+import "mdui/components/navigation-bar-item.js";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";

@@ -100,6 +100,9 @@ export function createStudio() {
     deviceName: "",
     deviceId: "",
     connectionMessage: "",
+    autoConnecting: false,
+    retryDelay: 0,
+    reconnectPaused: false,
     syncTable: "",
     transfer: "",
     dialog: "",
@@ -197,6 +200,9 @@ export function createStudio() {
     if (e.type === "status") {
       state.phase = e.phase;
       state.connectionMessage = e.message || "";
+      state.autoConnecting = e.automatic === true;
+      state.retryDelay = e.retryDelay || 0;
+      state.reconnectPaused = e.paused === true;
       state.syncTable = e.table || "";
       state.transfer = e.total ? `${Math.min(Math.floor((e.received ?? 0) * 7 / 8), e.total)} / ${e.total} 字节` : "";
       if (e.phase === "handshake" && !offlineSession) {
@@ -213,7 +219,7 @@ export function createStudio() {
       }
       if (e.phase === "disconnected" || e.phase === "error") {
         localMode();
-        if (e.message) notify(e.message);
+        if (e.message && !e.retrying) notify(e.message);
       }
     } else if (e.type === "catalog") {
       Object.assign(catalog, e.catalog);
@@ -260,6 +266,8 @@ export function createStudio() {
   const connectionStatus = computed(() => {
     switch (state.phase) {
       case "choosing": return "等待选择钢琴…";
+      case "scanning": return "正在寻找钢琴…";
+      case "reconnecting": return state.reconnectPaused ? "重连已暂停" : "等待自动重连…";
       case "connecting": return "正在连接设备…";
       case "handshake": return "正在识别钢琴…";
       case "tables": {
@@ -287,7 +295,7 @@ export function createStudio() {
       );
   }
   function change(key, value) {
-    if (!["ready", "disconnected", "error"].includes(state.phase)) {
+    if (connectionBusy.value && state.phase !== "reconnecting") {
       notify("设备正在同步，请稍候");
       return;
     }

@@ -6,6 +6,19 @@ function check(signal) {
   if (signal.aborted) throw new Error('连接已取消');
 }
 
+export function createBleWriter(writePacket, signal, interval) {
+  let lastWrite = -Infinity;
+  return async frame => {
+    for (const packet of blePackets(frame)) {
+      const wait = interval - (performance.now() - lastWrite);
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      check(signal);
+      lastWrite = performance.now();
+      await writePacket(packet);
+    }
+  };
+}
+
 const openingBluetooth = new WeakMap();
 
 export async function openBluetooth(nav, { namePrefix, serviceUUID = MIDI_SERVICE } = {}, { signal, frame, lost, stage }, interval) {
@@ -61,16 +74,7 @@ async function openGatt(device, serviceUUID, name, { signal, frame, lost }, inte
     if (typeof write !== 'function') throw new Error('浏览器未提供所需的 GATT 写入方法');
     io.addEventListener('characteristicvaluechanged', notification);
     await io.startNotifications(); check(signal);
-    let lastWrite = -Infinity;
-    return { name, close, async write(frame) {
-      for (const packet of blePackets(frame)) {
-        const wait = interval - (performance.now() - lastWrite);
-        if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
-        check(signal);
-        lastWrite = performance.now();
-        await write.call(io, packet);
-      }
-    } };
+    return { name, close, write: createBleWriter(packet => write.call(io, packet), signal, interval) };
   } catch (error) {
     close();
     if (error.name === 'NotFoundError') throw new Error('此设备未提供所选的蓝牙 MIDI 服务，请开启钢琴的蓝牙 MIDI 后重新选择设备。', { cause: error });

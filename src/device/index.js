@@ -2,6 +2,7 @@ import { parseNotification, encodeCommand } from './commands.js';
 import { parseSysex, sysex } from './wire.js';
 import { nibbles, parseManifest, parseTable, sum16, unpackTable } from './tables.js';
 import { openBluetooth, openMidi } from './transports.js';
+import { createAndroidConnection } from './android.js';
 import { createTableCache } from './cache.js';
 
 export { encodeCommand, encodeFavourite, parseSnapshot, parseNotification } from './commands.js';
@@ -17,12 +18,18 @@ function identity(d) {
 }
 
 // Each connection owns its promises, TX queue, timers and transport listeners.
-export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalThis.navigator, cache = createTableCache(), timeoutMs = 7000, packetIntervalMs = 50 } = {}) {
+export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalThis.navigator, host = globalThis.window, cache = createTableCache(), timeoutMs = 7000, packetIntervalMs = 50, nativeTimeoutMs = 35000 } = {}) {
   let session, midiAccess;
+  const android = createAndroidConnection(host, {
+    packetIntervalMs,
+    connect: (target, mode, open) => start(open, target, mode === 'saved'),
+    close: closeSession,
+    status: event => onEvent({ type: 'status', ...event }),
+  });
   const live = s => session === s;
   function status(s, phase, extra = {}) {
     s.phase = phase;
-    onEvent({ type: 'status', phase, name: s.name, deviceId: s.deviceId, ...extra });
+    onEvent({ type: 'status', phase, name: s.name, deviceId: s.deviceId, ...s.automatic && { automatic: true }, ...extra });
   }
   function finish(s, phase, error) {
     if (!live(s)) return;
@@ -30,11 +37,13 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
     clearTimeout(s.timer);
     s.controller.abort();
     s.reject(error || new DOMException('连接已关闭', 'AbortError'));
-    status(s, phase, error ? { message: error.message } : {});
+    const retrying = s.androidTarget && android.ended(s.androidTarget, error);
+    status(s, phase, { ...error && { message: error.message }, ...retrying && { retrying: true } });
+    if (retrying) android.publishRetry();
   }
-  function progress(s, message = '等待钢琴响应超时，请确认钢琴已开机后重试。') {
+  function progress(s, message = '等待钢琴响应超时，请确认钢琴已开机后重试。', delay = timeoutMs) {
     clearTimeout(s.timer);
-    if (s.phase !== 'ready') s.timer = setTimeout(() => finish(s, 'error', new Error(message)), timeoutMs);
+    if (s.phase !== 'ready') s.timer = setTimeout(() => finish(s, 'error', new Error(message)), delay);
   }
   function write(s, bytes) {
     const task = s.tx.then(() => {
@@ -133,15 +142,16 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
         s.snapshots.add(sub); progress(s);
         if (s.snapshots.size === 2) {
           clearTimeout(s.timer);
+          if (s.androidTarget && s.link.remember) android.ready(s.androidTarget, s.name, s.link.remember);
           status(s, 'ready');
           s.resolve({ name: s.name, deviceId: s.deviceId, catalog: s.catalog });
         }
       }
     }
   }
-  function start(open) {
+  function start(open, androidTarget, automatic) {
     if (session) return Promise.reject(new Error('请先断开当前连接'));
-    const s = { controller: new AbortController(), phase: '', snapshots: new Set(), pending: [], catalog: {}, retries: 0, tx: Promise.resolve(), rx: Promise.resolve() };
+    const s = { androidTarget, automatic, controller: new AbortController(), phase: '', snapshots: new Set(), pending: [], catalog: {}, retries: 0, tx: Promise.resolve(), rx: Promise.resolve() };
     session = s;
     const ready = new Promise((resolve, reject) => { s.resolve = resolve; s.reject = reject; });
     const frame = bytes => {
@@ -159,7 +169,11 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
       if (!live(s)) return;
       if (name) s.name = name;
       status(s, phase);
-      if (phase !== 'choosing') progress(s, '打开设备连接超时，请确认钢琴已开机且未被其他应用占用后重试。');
+      if (phase !== 'choosing') {
+        const message = phase === 'scanning' ? '寻找钢琴超时，请确认钢琴已开机并开启蓝牙 MIDI。' :
+          '打开设备连接超时，请确认钢琴已开机且未被其他应用占用后重试。';
+        progress(s, message, androidTarget ? nativeTimeoutMs : timeoutMs);
+      }
     };
     // Invoke immediately so the browser chooser retains user activation.
     open({ signal: s.controller.signal, frame, lost, stage }).then(async link => {
@@ -179,27 +193,53 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
     if (session?.phase !== 'ready') throw new Error('钢琴尚未同步就绪');
     return session;
   }
+  function closeSession() {
+    const s = session;
+    if (!s) return;
+    if (s.closing) return s.closing;
+    if (s.phase !== 'ready') {
+      finish(s, 'disconnected');
+      return;
+    }
+    s.closing = (async () => {
+      status(s, 'closing');
+      let timer;
+      try { await Promise.race([tx(s, 0, 7, [0x55, 0x79]), new Promise(resolve => { timer = setTimeout(resolve, 300); })]); } catch { /* close regardless */ }
+      finally { clearTimeout(timer); }
+      finish(s, 'disconnected');
+    })();
+    return s.closing;
+  }
   return {
-    connectBluetooth: (options = {}) => start(callbacks => openBluetooth(nav, options, callbacks, packetIntervalMs)),
+    isAndroid: !!android,
+    hasUsb: !android || android.hasUsb,
+    attachAndroid: () => android?.attach(),
+    detachAndroid() {
+      if (android) {
+        android.detach();
+        if (session) finish(session, 'disconnected');
+      }
+    },
+    getNfcLinkStatus: android?.getNfcLinkStatus,
+    openLinkSettings: android?.openLinkSettings,
+    selectBluetoothCandidate: android?.selectCandidate,
+    rescanBluetooth: android?.rescan,
+    connectBluetooth: (options = {}) => android ? android.pick(options) :
+      start(callbacks => openBluetooth(nav, options, callbacks, packetIntervalMs)),
     async listMidiPorts() {
+      if (android) return android.listMidiPorts();
       const access = await midi();
       const list = ports => Array.from(ports.values()).filter(p => p.state !== 'disconnected').map(({ id, name, manufacturer }) => ({ id, name, manufacturer }));
       return { inputs: list(access.inputs), outputs: list(access.outputs) };
     },
-    connectMidi: (ports = {}) => start(async callbacks => {
+    connectMidi: (ports = {}) => android ? android.connectMidi(ports) : start(async callbacks => {
       callbacks.stage('connecting');
       return openMidi(await midi(), ports, callbacks);
     }),
     async disconnect() {
-      const s = session;
-      if (!s || s.phase === 'closing') return;
-      if (s.phase === 'ready') {
-        status(s, 'closing');
-        let timer;
-        try { await Promise.race([tx(s, 0, 7, [0x55, 0x79]), new Promise(resolve => { timer = setTimeout(resolve, 300); })]); } catch { /* close regardless */ }
-        finally { clearTimeout(timer); }
-      }
-      finish(s, 'disconnected');
+      const wasWaiting = android?.disable();
+      if (wasWaiting && !session) onEvent({ type: 'status', phase: 'disconnected' });
+      await closeSession();
     },
     async send(name, value) { await write(connected(), encodeCommand(name, value)); },
     async sendRaw(main, sub, data = []) { await tx(connected(), main, sub, data); },

@@ -4,12 +4,23 @@
 
 - **节拍器**支持 50 个节奏、分组搜索、击拍测速、音量与播放。离线时使用原包的强弱拍 WAV，完整节奏伴奏由实琴演奏。
 - **音色与收藏**支持分离或叠加声部、机型可用的音色参数、四个记忆库共 16 个位置。离线配置和各台琴的配置分别保存在当前浏览器。
-- **歌曲**支持本地 MIDI 合成播放、上下首、变速、音量与进度定位。实琴模式使用设备曲号和独立速度表。
+- **歌曲**支持本地 MIDI 合成播放、上下首、音量与进度定位。实琴模式使用设备曲号和独立速度表。
 - **设备与设置**支持蓝牙 MIDI 和 USB MIDI。打开页面时会提示连接钢琴，也可选择「暂不连接」，继续使用本地模式。握手后下载或复用设备的五张表，并同步实时参数。连接弹窗也支持深链传入的 `?name=` 蓝牙名称前缀。本机键盘发声和灯光选项按设备能力显示。
 
 ### 本地开发与静态部署
 
 在项目根目录运行 `npm ci`，然后运行 `npm run dev`。运行 `npm test` 执行离线验证，`npm run build` 生成独立网页以及可部署到静态服务器的 `dist/`。通过 `npm run preview` 可在 localhost 预览生产版。硬件连接请使用支持相应 API 的浏览器，并通过 HTTPS 或 localhost 访问。当前验证覆盖浏览器离线操作及模拟 MIDI 设备，具体钢琴型号仍需联机核验。
+
+## Android 版
+
+安装 [调试 APK](./android/app/build/outputs/apk/debug/app-debug.apk) 后，可在 Android 手机和平板上使用。屏幕方向跟随系统，支持手机竖屏和平板横屏。曲库和本地节拍器可离线使用。第一次连接请开启钢琴的蓝牙 MIDI，在 App 中选琴并授予蓝牙权限。Android 11 及更早版本扫描时还需要定位权限并开启系统定位。
+
+- **USB MIDI**。用支持数据传输的 USB 线把琴接到手机或平板。设备需要支持 USB 主机模式，部分机型需要打开 OTG。打开「连接钢琴」→「USB MIDI」，选择同一台琴的输入和输出端口后连接。插线后可刷新端口列表。
+- **蓝牙自动回连**。有一次完整同步后，App 即记住该琴。普通启动会尝试回连这台琴，意外断开后会在前台自动重试。主动断开或取消会停止本次运行的自动重试。
+- **原厂 NFC 标签**。在 App 的「连接钢琴 → 连接蓝牙 MIDI」里点「设置 NFC 一碰连」。在系统设置中开启「打开支持的链接」，点「添加链接」并勾选 `yun.yodrum.com`。Android 12 及以上可读取该域名的启用状态，设置完成后提示卡片会隐藏。收到 `https://yun.yodrum.com/pianoClip/launch?name=MEDELI%20SP-C220%20MIDI%205441` 后，会按链接里的蓝牙名称自动搜索。这台琴优先于上次连接的琴。Android 16 起，系统把 HTTP(S) NFC 标签当作普通链接分发。厂商域名的 [App Links 声明](https://yun.yodrum.com/.well-known/assetlinks.json) 当前只授权原厂包名，能否从后台直接打开取决于系统的链接设置。若厂商 App 已被设为默认入口，可先清除它对该域名的默认设置。
+- **自写 NFC 标签**。可将 `medeli-piano-pilot://connect?name=MEDELI%20SP-C220%20MIDI%205441` 写为 NDEF URI 记录，替换 `name` 为钢琴完整的蓝牙广播名称。
+
+构建需要 Node.js、JDK 17 或以上及 Android SDK Platform 36。先在仓库根目录运行 `npm ci`，再进入 `android` 运行 `./gradlew assembleDebug`。Windows 命令提示符使用 `gradlew.bat assembleDebug`。Gradle 会同时构建并打包网页资源。
 
 ## 原始解包资料
 

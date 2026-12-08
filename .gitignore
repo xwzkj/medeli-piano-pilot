@@ -4,3 +4,6 @@ __pycache__/
 /sppiano_原app.apk
 # 构建产物：由 `npm run build` 生成（vite build + scripts/standalone.mjs）
 /Piano Pilot.html
+/android/.gradle/
+/android/**/build/
+/android/local.properties
