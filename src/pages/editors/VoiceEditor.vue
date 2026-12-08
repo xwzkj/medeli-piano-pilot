@@ -46,7 +46,7 @@ onBeforeUnmount(cancelLearn)
       <button v-for="[key,title] in tabs" :key="key" type="button" :aria-pressed="tab === key" @click="tab = key">{{ title }}</button>
     </div>
     <div v-if="tab === 'tune'" class="edit-stack">
-      <ParameterSlider v-if="cfg.V_TUNING_MAX > cfg.V_TUNING_MIN" label="主调音 · A4" :value="number('tuning',cfg.V_TUNING_DFT)" :min="Number(cfg.V_TUNING_MIN)" :max="Number(cfg.V_TUNING_MAX)" :step="0.1" :format="v => `${v.toFixed(1)} Hz`" @change="change('tuning',$event)" />
+      <ParameterSlider v-if="cfg.V_TUNING_MAX > cfg.V_TUNING_MIN" label="主调音 · A4" :value="number('tuning',cfg.V_TUNING_DFT)" :min="Number(cfg.V_TUNING_MIN)" :max="Number(cfg.V_TUNING_MAX)" :step="0.1" :format="v => `${v.toFixed(1)} Hz`" editable suffix="Hz" :reset="Number(cfg.V_TUNING_DFT ?? 440)" @change="change('tuning',$event)" />
       <label v-if="cfg.V_TOUCH_CURVE?.length" class="select-row">触键力度曲线
         <select :value="number('touchCurve',cfg.V_TOUCH_CURVE_DFT)" @change="change('touchCurve',Number($event.target.value))">
           <option v-for="o in choices('V_TOUCH_CURVE',options.touch_curve.zh)" :key="o.code" :value="o.code">{{ o.title }}</option>
@@ -108,7 +108,7 @@ onBeforeUnmount(cancelLearn)
 .edit-tabbar button,.pitches button,.learn button { border:0; color:var(--palette-on-surface-variant, #4b6052); background:transparent; font:inherit; cursor:pointer; }
 .edit-tabbar button { flex:1; min-height:39px; font-size:13px; font-weight:600; border-radius:12px; }
 .edit-tabbar button[aria-pressed=true] { background:var(--palette-surface-container-lowest, #fffefa); color:var(--palette-green, #244f3b); box-shadow:0 1px 4px #1b392017; }
-.edit-stack { display:grid; gap:10px; }
+.edit-stack { display:grid; gap:16px; }
 .select-row,.learn,fieldset { margin:0; padding:14px 16px; border:1px solid var(--palette-line, #dbe1d5); border-radius:14px; }
 .select-row,.learn { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; color:var(--palette-ink, #38493d); font-size:14px; font-weight:600; }
 select,.learn button { max-width:100%; min-height:36px; padding:5px 10px; border:1px solid var(--palette-line, #c8d4c6); border-radius:9px; color:var(--palette-green, #244d36); background:var(--palette-surface-container-lowest, #f4f7ef); font-family:inherit; font-size:14px; }
