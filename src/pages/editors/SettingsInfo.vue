@@ -46,8 +46,9 @@ function closed() {
     <section v-else class="support-content about">
       <div class="about-brand">
         <h3>美得理钢琴助手</h3>
-        <p>{{ android ? '本应用基于美得理钢琴助手的协议实现，支持 Android 手机和平板。' : '本站根据官方美得理钢琴助手 App 的协议数据复刻，旨在改善使用体验，支持在电脑、手机和平板的浏览器中使用。' }}</p>
-        <p>这是独立的非官方项目，与美得理无关。</p>
+        <p>{{ android ? '本应用基于官方美得理钢琴助手 App 的协议数据复刻，旨在改善使用体验，支持 Android 手机和平板。' : '本站根据官方美得理钢琴助手 App 的协议数据复刻，旨在改善使用体验，支持在电脑、手机和平板的浏览器中使用。' }}</p>
+        <p>这是独立的非官方项目，与美得理/得理乐器官方无关。</p>
+        <p>该项目使用AI辅助构建。</p>
       </div>
       <dl><div><dt>参考的原应用版本</dt><dd>1.0.9</dd></div><div><dt>支持的连接方式</dt><dd>{{ hasUsb ? '蓝牙 MIDI / USB MIDI' : '蓝牙 MIDI' }}</dd></div></dl>
     </section>
