@@ -1,0 +1,45 @@
+;APP VOICE LIST
+$VOC_GRP00$Piano$钢琴
+1$Concert Full X Grand$Y-FX演奏会大钢琴
+2$Model D Concert Grand$Model D演奏会大钢琴
+3$Pop Piano$流行钢琴
+4$Warm Piano$温暖钢琴
+5$Real Honky Tonk$真实酒吧钢琴
+6$Piano & EP$钢琴与电钢琴
+7$Electric Grand$三角电钢琴
+
+$VOC_GRP01$EP$电钢琴
+8$Dream Electric Piano 1$梦幻电钢琴1
+9$Dream Electric Piano 2$梦幻电钢琴2
+10$MK Electric Piano 1$MK电钢琴1
+11$MK Electric Piano 2$MK电钢琴2
+12$DX7 Electric Piano 1$DX电钢琴1
+13$DX7 Electric Piano 2$DX电钢琴2
+14$WLZ Electric Piano$WLZ电钢琴
+
+$VOC_GRP02$Keyboard$键盘乐器
+15$Stereo Drawbar Organ$立体声拉杆风琴
+16$Stereo Rock Organ$立体声摇滚风琴
+17$Real Church Organ$真实教堂风琴
+18$Clavi D6$击弦古钢琴
+19$Real Harpsichord$真实拨弦古钢琴
+20$Harpsichord 8+4$八度拨弦古钢琴
+21$Real Accordion$真实手风琴
+
+$VOC_GRP03$Synth$合成
+22$Bright New Age$明亮新世纪
+23$Synth Pad$合成铺垫
+24$Classic Strings$经典弦乐
+25$Orchestra Tutti$管弦乐队合奏
+26$Concert Strings$音乐会弦乐
+27$Wire Lead$有线主奏
+28$Dance Lead$舞曲主奏
+
+$VOC_GRP04$Other$其他
+29$Cool Vibraphone$酷颤音琴
+30$Real Celesta$真实钢片琴
+31$Real Harp$真实竖琴
+32$Real Nylon Guitar$真实尼龙吉它
+33$Real Steel Guitar$真实钢弦吉它
+34$Real Acoustic Bass$真实原声贝司
+35$Real Finger Bass$真实指弹贝司

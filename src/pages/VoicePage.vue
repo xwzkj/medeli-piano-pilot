@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { BookmarkPlus, Check, Layers, Piano, Search, SlidersHorizontal, Split, X } from 'lucide-vue-next'
 import VoiceEditor from './editors/VoiceEditor.vue'
-import { normalizeArtworkName, voiceArtworkStem } from './editors/voiceArtwork.js'
-import catalog from '../data/catalog.json'
+import { voiceArtworkStem } from './editors/voiceArtwork.js'
+import artworkAliases from './editors/voiceArtworkAliases.json'
 
 const props = defineProps({ studio: { type: Object, required: true } })
 const state = computed(() => props.studio.state)
@@ -34,19 +34,10 @@ watch([selected, voices], ([item]) => { group.value = item?.group ?? groups.valu
 watch(mode, next => { if (next === 'off') part.value = 1 })
 watch(() => state.value.twinova, on => { if (on) { part.value = 1; editorOpen.value = false } })
 const artwork = import.meta.glob('./editors/artwork/*.webp', { eager:true, query:'?url', import:'default' })
-const artworkStems = new Map(Object.keys(artwork).map(path => {
-  const stem = path.split('/').at(-1).replace(/\.webp$/, '')
-  return [normalizeArtworkName(stem), stem]
-}))
-for (const voice of catalog.voices) {
-  const stem = artworkStems.get(normalizeArtworkName(voice.name_en))
-  if (stem && voice.name_zh) artworkStems.set(normalizeArtworkName(voice.name_zh), stem)
+function art(voice) {
+  const stem = voiceArtworkStem(voice, artworkAliases)
+  return stem && artwork[`./editors/artwork/${stem}.webp`]
 }
-const pictures = computed(() => new Map(voices.value.map(voice => {
-  const stem = voiceArtworkStem(voice, artworkStems)
-  return [voice.id, artwork[`./editors/artwork/${stem}.webp`]]
-})))
-const art = voice => pictures.value.get(voice?.id)
 const picture = computed(() => art(selected.value))
 function changeMode(next) {
   if (next === mode.value || state.value.twinova || (next === 'split' && state.value.recording)) return
