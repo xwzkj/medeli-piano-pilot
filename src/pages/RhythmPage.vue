@@ -9,7 +9,6 @@ import {
   Square,
   Activity,
   Volume2,
-  Drum,
 } from "lucide-vue-next";
 import BpmInput from '../BpmInput.vue';
 import MetronomeInstrument from '../MetronomeInstrument.vue';
@@ -242,18 +241,16 @@ const bpmName = computed(() =>
   min-width: 29px;
   min-height: 24px;
   padding: 2px 5px;
-  border: 1px solid #c8dcc140;
   border-radius: 6px;
   background: #ffffff12;
-  color: #f7f9eb;
+  color: var(--palette-on-dark, #f7f9eb);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .tempo-presets button:hover { background: #ffffff29; }
 .tempo-presets button[aria-pressed="true"] {
-  background: #dcebbf;
-  border-color: #dcebbf;
-  color: #1e392f;
+  background: var(--palette-hero-accent, #dcebbf);
+  color: var(--palette-on-hero-accent, #1e392f);
 }
 @media (max-width: 565px) {
   .tempo-card { padding-bottom: 54px; }

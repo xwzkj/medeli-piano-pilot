@@ -30,7 +30,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private static final String WEB_HOST = "appassets.androidplatform.net";
     private static final String START_PAGE = "https://" + WEB_HOST + "/index.html";
     private static final String LINK_HOST = "yun.yodrum.com";
@@ -83,7 +83,7 @@ public final class MainActivity extends Activity {
             if (nfc != null) {
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
-                Intent receive = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                Intent receive = new Intent(this, PianoActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 nfcIntent = PendingIntent.getActivity(this, 0, receive, flags);
             }
         }
@@ -132,6 +132,9 @@ public final class MainActivity extends Activity {
         setForeground(false);
         web.onPause();
         super.onStop();
+        // Legacy aliases can remain enabled after an upgrade. Clear their overrides only
+        // after the activity is off-screen, in case this task was opened with a legacy alias.
+        LauncherMigration.restoreDefaults(this);
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -196,6 +199,39 @@ public final class MainActivity extends Activity {
     }
 
     private final class PianoBridge {
+        @JavascriptInterface public String getSystemPalette() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "null";
+            String[] keys = { "a1", "a2", "n1", "n2" };
+            String[] names = { "accent1", "accent2", "neutral1", "neutral2" };
+            int[] shades = { 0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 };
+            JSONObject palette = new JSONObject();
+            try {
+                for (int i = 0; i < keys.length; i++) {
+                    org.json.JSONArray colors = new org.json.JSONArray();
+                    for (int shade : shades) {
+                        int id = getResources().getIdentifier("system_" + names[i] + "_" + shade, "color", "android");
+                        if (id == 0) return "null";
+                        int color = getColor(id);
+                        colors.put(String.format(java.util.Locale.ROOT, "#%06x", color & 0xffffff));
+                    }
+                    palette.put(keys[i], colors);
+                }
+            } catch (org.json.JSONException | android.content.res.Resources.NotFoundException error) {
+                return "null";
+            }
+            return palette.toString();
+        }
+        @JavascriptInterface public void setThemeBackground(String hex) {
+            if (hex == null || !hex.matches("#[0-9a-fA-F]{6}")) return;
+            int color = android.graphics.Color.parseColor(hex);
+            runOnUiThread(() -> {
+                if (web == null) return;
+                web.setBackgroundColor(color);
+                if (web.getParent() instanceof FrameLayout) {
+                    ((FrameLayout) web.getParent()).setBackgroundColor(color);
+                }
+            });
+        }
         @JavascriptInterface public String getLaunch() {
             synchronized (launchLock) {
                 bridgeReady = true;

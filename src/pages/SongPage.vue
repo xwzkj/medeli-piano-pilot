@@ -38,6 +38,7 @@ function step(by) {
       </button>
       <button
         class="song-play"
+        :data-playing="s.songPlaying"
         :aria-label="s.songPlaying ? '停止播放' : '开始播放'"
         @click="studio.play('song')"
       >

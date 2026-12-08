@@ -8,7 +8,6 @@ import {
   Bluetooth,
   Usb,
   Headphones,
-  Bookmark,
   LoaderCircle,
 } from "lucide-vue-next";
 const { studio } = defineProps({ studio: Object }),
@@ -38,6 +37,16 @@ const blePage = computed(() => connectionPage.value === "ble" &&
   (picking.value || !studio.connectionBusy.value) && !s.connected);
 const usbPage = computed(() => connectionPage.value === "usb" && !s.connected);
 const showNfcCard = computed(() => !!studio.device.openLinkSettings && nfcLinkStatus.value !== "enabled");
+const dialogTitle = computed(() => {
+  if (s.dialog === "connection") {
+    if (blePage.value) return "选择蓝牙钢琴";
+    if (usbPage.value) return "连接 USB MIDI";
+    return "连接钢琴";
+  }
+  if (s.dialog === "save") return "保存音色配置";
+  if (s.dialog === "rename") return "重命名收藏";
+  return "删除收藏";
+});
 let usbRequest = 0;
 
 function refreshNfcLinkStatus() {
@@ -175,7 +184,7 @@ function accept() {
 <template>
   <dialog
     ref="dialog"
-    class="modal"
+    class="dialog-surface modal"
     aria-labelledby="studio-dialog-title"
     @cancel.prevent="dismissDialog"
     @click="
@@ -191,17 +200,13 @@ function accept() {
       }
     "
   >
-    <div class="modal-top">
-      <span class="icon-tile"
-        ><component
-          :is="s.dialog !== 'connection' ? Bookmark : usbPage ? Usb : Bluetooth"
-          :size="21" /></span
-      ><button class="round-icon" aria-label="关闭弹窗" @click="dismissDialog">
-        <X />
+    <header class="dialog-header">
+      <h2 id="studio-dialog-title" ref="connectionTitle" tabindex="-1" autofocus>{{ dialogTitle }}</h2>
+      <button type="button" class="dialog-close" aria-label="关闭弹窗" @click="dismissDialog">
+        <X :size="20" aria-hidden="true" />
       </button>
-    </div>
+    </header>
     <template v-if="s.dialog === 'connection'">
-      <h2 id="studio-dialog-title" ref="connectionTitle" tabindex="-1">{{ blePage ? "选择蓝牙钢琴" : usbPage ? "连接 USB MIDI" : "连接钢琴" }}</h2>
       <template v-if="blePage">
         <div v-if="picking" class="connection-info" role="status">
           <LoaderCircle v-if="bleScanning" class="spin" :size="16" />
@@ -299,15 +304,6 @@ function accept() {
       ></template
     >
     <form v-else @submit.prevent="accept">
-      <h2 id="studio-dialog-title">
-        {{
-          s.dialog === "save"
-            ? "保存音色配置"
-            : s.dialog === "rename"
-              ? "重命名收藏"
-              : "删除收藏"
-        }}
-      </h2>
       <template v-if="s.dialog === 'save'"
         ><label
           >存储位置<select v-model.number="s.saveIndex">
@@ -333,6 +329,7 @@ function accept() {
         ><button
           type="submit"
           class="primary"
+          :class="{ 'modal-delete': s.dialog === 'delete' }"
           :disabled="s.dialog !== 'delete' && !name.trim()"
         >
           {{ s.dialog === "delete" ? "删除" : "保存" }}
@@ -360,10 +357,10 @@ function accept() {
   border-top: 1px solid var(--line);
 }
 .nfc-card {
-  background: #eef4e8;
+  background: var(--secondary-container);
 }
 .nfc-card:hover {
-  background: #e5efdc;
+  background: var(--surface-container-high);
 }
 .nfc-card small {
   line-height: 1.5;

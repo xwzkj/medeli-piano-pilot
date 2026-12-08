@@ -41,10 +41,10 @@ function backdrop(event) {
 
 <template>
   <Teleport to="body">
-    <dialog ref="dialog" class="editor-sheet" :class="{ closing }" :aria-label="title" @cancel.prevent="requestClose" @click="backdrop">
-      <div class="sheet-head">
-        <div><p v-if="subtitle">{{ subtitle }}</p><h2>{{ title }}</h2></div>
-        <button type="button" class="sheet-close" aria-label="关闭" @click="requestClose"><X :size="20" /></button>
+    <dialog ref="dialog" class="dialog-surface editor-sheet" :class="{ closing }" :aria-label="title" @cancel.prevent="requestClose" @click="backdrop">
+      <div class="dialog-header sheet-head">
+        <div><p v-if="subtitle">{{ subtitle }}</p><h2 tabindex="-1" autofocus>{{ title }}</h2></div>
+        <button type="button" class="dialog-close" aria-label="关闭" @click="requestClose"><X :size="20" aria-hidden="true" /></button>
       </div>
       <div class="sheet-body"><slot /></div>
     </dialog>
@@ -61,12 +61,6 @@ function backdrop(event) {
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #d8ded3;
-  border-radius: 26px;
-  color: #243b30;
-  background: #fafaf5;
-  box-shadow: 0 24px 90px #152d2940;
-  font: inherit;
 }
 .editor-sheet[open] {
   display: grid;
@@ -77,15 +71,15 @@ function backdrop(event) {
   animation: sheet-out 210ms cubic-bezier(.4, 0, 1, 1) both;
 }
 .editor-sheet::backdrop {
-  background: #152a25a8;
   animation: backdrop-in 280ms ease-out both;
 }
 .editor-sheet.closing::backdrop { animation: backdrop-out 210ms ease-in both; }
-.sheet-head { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:24px 24px 15px; }
-.sheet-head h2 { margin:0; font-size:23px; line-height:1.35; letter-spacing:-.04em; }
-.sheet-head p { color:#69776b; margin:0 0 4px; font-size:12px; font-weight:600; }
-.sheet-close { flex:none; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:50%; background:#e9ede4; color:#385342; cursor:pointer; }
-.sheet-close:hover { background:#dae3d6; }
+.sheet-head { padding: 24px 24px 15px; }
+.sheet-head p {
+  margin: 0 0 4px;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
 .sheet-body {
   overflow: auto;
   overscroll-behavior: contain;
@@ -97,7 +91,7 @@ function backdrop(event) {
     width: 100%;
     height: min(82dvh, 680px);
     margin: auto 0 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
   }
   .sheet-head { padding:20px 18px 14px; }
   .sheet-body { padding:0 18px max(20px,env(safe-area-inset-bottom)); }

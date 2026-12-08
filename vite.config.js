@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     vue({
       template: {
-        compilerOptions: { isCustomElement: (tag) => tag.startsWith("mdui-") },
+        compilerOptions: { isCustomElement: (tag) => tag.startsWith("mdui-") || tag === "hex-color-picker" },
       },
     }),
   ],

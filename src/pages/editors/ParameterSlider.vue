@@ -28,12 +28,12 @@ function commit(number) {
   </div>
 </template>
 <style scoped>
-.parameter { padding:14px 16px; background:#f0f2eb; border-radius:14px; }
+.parameter { padding:14px 16px; background:var(--palette-surface-container-low, #f0f2eb); border-radius:14px; }
 .param-label,.track { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.param-label { font-size:14px; font-weight:600; color:#344a3c; }
-output { font-variant-numeric:tabular-nums; color:#396044; }
+.param-label { font-size:14px; font-weight:600; color:var(--palette-on-surface-variant, #344a3c); }
+output { font-variant-numeric:tabular-nums; color:var(--palette-green, #396044); }
 .track { margin-top:8px; }
-.track input { flex:1; width:0; min-width:32px; height:24px; accent-color:#426e52; cursor:pointer; }
-.track button { display:grid; place-items:center; width:34px; height:34px; background:#f9faf5; border:1px solid #cdd6ca; color:#304837; border-radius:50%; cursor:pointer; }
+.track input { flex:1; width:0; min-width:32px; height:24px; accent-color:var(--palette-green, #426e52); cursor:pointer; }
+.track button { display:grid; place-items:center; width:34px; height:34px; background:var(--palette-surface-container-lowest, #f9faf5); border:1px solid var(--palette-line, #cdd6ca); color:var(--palette-on-surface-variant, #304837); border-radius:50%; cursor:pointer; }
 .track button:disabled { opacity:.45; cursor:default; }
 </style>

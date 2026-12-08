@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
+import { computed, ref, onMounted, onBeforeUnmount, provide, watch } from "vue";
+import { createTheme, themeKey } from "./theme.js";
 import {
   Timer,
   Piano,
@@ -17,7 +18,6 @@ import {
   AudioLines,
   Square,
 } from "lucide-vue-next";
-import { assetUrl } from "./assets.js";
 import { createStudio } from "./studio.js";
 import RhythmPage from "./pages/RhythmPage.vue";
 import VoicePage from "./pages/VoicePage.vue";
@@ -28,6 +28,8 @@ import StudioDialogs from "./StudioDialogs.vue";
 const studio = createStudio(),
   s = studio.state,
   drawer = ref(false);
+const theme = createTheme();
+provide(themeKey, theme);
 const nav = [
   {
     id: "rhythm",
@@ -66,7 +68,7 @@ const nav = [
   },
 ];
 const current = computed(() => nav.find((n) => n.id === s.page) || nav[0]);
-const brand = assetUrl("mark.svg");
+const { brand } = theme;
 function go(id) {
   studio.navigate(id);
   drawer.value = false;

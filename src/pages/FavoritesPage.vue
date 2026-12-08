@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from "vue";
 import {
-  Archive,
   Plus,
   Bookmark,
   BookmarkPlus,
@@ -23,26 +22,21 @@ function voice(id) {
 }
 </script>
 <template>
-  <section class="panel fav-panel">
-    <div class="library-head">
-      <div class="section-heading">
-        <span class="icon-tile"><Archive :size="20" /></span>
-        <div>
-          <h2>记忆库</h2>
-          <span class="subtle"
-            >已使用 {{ s.slots.filter(Boolean).length }} / 16 个位置</span
-          >
-        </div>
+  <section class="panel library-panel" aria-label="记忆库">
+    <header class="catalog-head">
+      <div class="catalog-title">
+        <h2>记忆库</h2>
+        <span>已使用 {{ s.slots.filter(Boolean).length }} / 16</span>
       </div>
-      <button class="primary small" @click="studio.openSave()">
-        <BookmarkPlus :size="16" />保存当前音色
+      <button class="primary favorite-save" type="button" @click="studio.openSave()">
+        <BookmarkPlus :size="16" aria-hidden="true" />保存当前音色
       </button>
-    </div>
-    <div class="bank-tabs">
+    </header>
+    <div class="library-filters bank-filters" role="group" aria-label="记忆库分类">
       <button
         v-for="(b, i) in ['A', 'B', 'C', 'D']"
         :key="b"
-        :class="{ chosen: bank === i }"
+        type="button"
         :aria-label="`记忆库 ${b}`"
         :aria-pressed="bank === i"
         @click="bank = i"

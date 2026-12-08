@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
   -webkit-touch-callout: none;
 }
 .metronome-drag.dragging { cursor: grabbing; }
-.metronome-drag:focus-visible { outline: 2px solid #dcebbf; }
+.metronome-drag:focus-visible { outline: 2px solid var(--palette-hero-accent, #dcebbf); }
 .metronome-guide {
   position: absolute;
   inset: auto auto 12% 50%;
@@ -225,9 +225,9 @@ onBeforeUnmount(() => {
   padding: 6px 10px;
   border: 1px solid #ffffff35;
   border-radius: 12px;
-  background: #182d26b8;
+  background: rgba(var(--palette-deep-rgb, 24, 45, 38), .72);
   backdrop-filter: blur(8px);
-  color: #f0f3db;
+  color: var(--palette-hero-tint, #f0f3db);
   font-size: 11px;
   line-height: 1.4;
   text-align: center;
