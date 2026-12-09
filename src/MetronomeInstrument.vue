@@ -90,7 +90,7 @@ function updatePendulum() {
   let angle = 0
   if (beat && beat.end > beat.start) {
     const phase = Math.max(0, Math.min(1, (beat.now - beat.start) / (beat.end - beat.start)))
-    // The rod crosses the center at the audible click.
+    // The rod crosses the center once per quarter note.
     angle = 25 * beat.side * Math.sin(Math.PI * phase)
   }
   pendulum.value?.style.setProperty('--pendulum-angle', `${angle}deg`)

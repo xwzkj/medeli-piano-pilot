@@ -82,14 +82,24 @@ function route() {
 function keydown(e) {
   if (e.key === "Escape") drawer.value = false;
 }
+function visibilityChanged() {
+  if (document.hidden) studio.pauseLocalPlayback();
+}
 onMounted(() => {
   route();
+  document.addEventListener("visibilitychange", visibilityChanged);
+  window.addEventListener("pagehide", studio.pauseLocalPlayback);
+  window.addEventListener("pianopilot:background", studio.pauseLocalPlayback);
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", keydown);
   if (!s.connected) studio.openConnection();
   studio.device.attachAndroid();
 });
 onBeforeUnmount(() => {
+  document.removeEventListener("visibilitychange", visibilityChanged);
+  window.removeEventListener("pagehide", studio.pauseLocalPlayback);
+  window.removeEventListener("pianopilot:background", studio.pauseLocalPlayback);
+  studio.pauseLocalPlayback();
   studio.device.detachAndroid();
   window.removeEventListener("hashchange", route);
   window.removeEventListener("keydown", keydown);

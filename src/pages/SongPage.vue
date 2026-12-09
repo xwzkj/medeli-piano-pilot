@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import {
   Play,
   Square,
@@ -13,7 +13,13 @@ const { studio } = defineProps({ studio: Object }),
   s = studio.state;
 const list = computed(() => studio.catalog.songs),
   idx = computed(() => list.value.findIndex((x) => x.id === s.songId));
-const ratio = computed(() => s.songSeconds / (s.songDuration || 1));
+const seekPreview = ref(null);
+const ratio = computed(() => seekPreview.value ?? s.songSeconds / (s.songDuration || 1));
+function commitSeek(event) {
+  studio.seek(event.target.valueAsNumber / 1000);
+  seekPreview.value = null;
+}
+watch([() => s.songId, () => s.connected], () => { seekPreview.value = null; });
 const time = (v) =>
   `${Math.floor((v || 0) / 60)}:${String(Math.floor((v || 0) % 60)).padStart(2, "0")}`;
 function step(by) {
@@ -56,10 +62,13 @@ function step(by) {
         min="0"
         :value="Math.round(ratio * 1000)"
         :style="{ '--fill': ratio * 100 + '%' }"
-        @change="studio.seek($event.target.value / 1000)"
+        @input="seekPreview = $event.target.valueAsNumber / 1000"
+        @change="commitSeek"
+        @pointercancel="seekPreview = null"
+        @blur="seekPreview = null"
       />
       <div>
-        <span>{{ time(s.songSeconds) }}</span>
+        <span>{{ time(ratio * s.songDuration) }}</span>
         <span>{{ time(s.songDuration) }}</span>
       </div>
     </div>

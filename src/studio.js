@@ -3,6 +3,7 @@ import data from "./data/catalog.json";
 import profile from "../docs/catalog/device-profile.json";
 import { createPianoDevice } from "./device/index.js";
 import { createAudio } from "./audio.js";
+import { quarterFrame } from "./beat-clock.js";
 
 const voiceKeys = [
   "voiceL",
@@ -140,9 +141,9 @@ export function createStudio() {
     toastClock = setTimeout(() => (state.toast = ""), 3600);
   };
   const audio = createAudio(
-    (beat) => {
-      if (beat === 0 && state.rhythmBeat > 0) state.rhythmBar++;
+    (beat, bar) => {
       state.rhythmBeat = beat;
+      state.rhythmBar = bar;
     },
     (sec, duration) => {
       state.songSeconds = sec;
@@ -153,21 +154,25 @@ export function createStudio() {
       state.songSeconds = 0;
     },
   );
-  let deviceBeat;
+  let deviceQuarterStart;
   function metronomeFrame() {
     if (!state.rhythmPlaying) return null;
     if (!state.connected) return audio.metroFrame();
-    if (deviceBeat) return { ...deviceBeat, now: performance.now() };
-    return null;
+    const now = performance.now();
+    deviceQuarterStart ??= now;
+    return quarterFrame(now, deviceQuarterStart, 60000 / state.rhythmTempo);
   }
   function stopAudio() {
     soundVersion++;
     audio.stop();
-    deviceBeat = undefined;
+    deviceQuarterStart = undefined;
     state.rhythmPlaying = false;
     state.songPlaying = false;
     state.rhythmBeat = 0;
     state.rhythmBar = 1;
+  }
+  function pauseLocalPlayback() {
+    if (!state.connected && (state.rhythmPlaying || state.songPlaying)) stopAudio();
   }
   let offlineSession;
   function localMode() {
@@ -232,24 +237,15 @@ export function createStudio() {
         state.songTick = 0;
       }
       if (patch.splitPoint != null) state.splitLearn = false;
+      if (patch.rhythmPlaying === false ||
+          (patch.rhythmTempo != null && patch.rhythmTempo !== state.rhythmTempo) ||
+          (patch.rhythmId != null && patch.rhythmId !== state.rhythmId)) {
+        deviceQuarterStart = undefined;
+      }
       Object.assign(state, patch);
-      if (patch.rhythmPlaying === false) deviceBeat = undefined;
-      if (patch.rhythmPulse != null && state.rhythmMeterNumerator) {
+      if (patch.rhythmPulse > 0 && state.rhythmMeterNumerator) {
         state.rhythmBeat = (patch.rhythmPulse - 1) % state.rhythmMeterNumerator;
-        if (state.rhythmPlaying && !('rhythmId' in patch)) {
-          const start = performance.now();
-          const quarter = 60000 / state.rhythmTempo;
-          const elapsed = start - deviceBeat?.start;
-          // Observe the hardware beat interval without assuming its meter code.
-          const interval = deviceBeat?.bpm === state.rhythmTempo &&
-            elapsed >= quarter / 5 && elapsed <= quarter * 4 ? elapsed : quarter;
-          deviceBeat = {
-            start,
-            end: start + interval,
-            side: -(deviceBeat?.side ?? -1),
-            bpm: state.rhythmTempo,
-          };
-        }
+        if (state.rhythmPlaying) deviceQuarterStart ??= performance.now();
       }
       if (record.value) {
         state.songDuration = record.value.duration_s;
@@ -322,6 +318,9 @@ export function createStudio() {
         Math.min(cfg.SONG_CFG?.S_TEMPO_MAX ?? 280, Math.round(value)),
       );
     if (typeof value === "number" && !Number.isFinite(value)) return;
+    if (state.connected && (key === "rhythmId" || key === "rhythmTempo") && value !== state[key]) {
+      deviceQuarterStart = undefined;
+    }
     if (key === "songId" || key === "rhythmId") {
       const isSong = key === "songId",
         wasPlaying = state[isSong ? "songPlaying" : "rhythmPlaying"];
@@ -383,7 +382,7 @@ export function createStudio() {
       next = force ?? !state[key],
       other = kind === "song" ? "rhythmPlaying" : "songPlaying";
     if (state.connected) {
-      if (kind === "rhythm" || (next && other === "rhythmPlaying")) deviceBeat = undefined;
+      if (kind === "rhythm" || (next && other === "rhythmPlaying")) deviceQuarterStart = undefined;
       if (next && state[other]) {
         send(other, false);
         state[other] = false;
@@ -392,6 +391,7 @@ export function createStudio() {
       send(key, next);
       return;
     }
+    if (next && globalThis.document?.hidden) return;
     stopAudio();
     const token = soundVersion;
     state[key] = next;
@@ -399,6 +399,7 @@ export function createStudio() {
       if (kind === "song") state.songSeconds = 0;
       return;
     }
+    if (kind === "song" && state.songSeconds >= state.songDuration) state.songSeconds = 0;
     try {
       if (kind === "rhythm")
         await audio.metro(() => ({
@@ -409,13 +410,12 @@ export function createStudio() {
           max: cfg.RHYTHM_CFG.R_VOLUME_MAX,
         }));
       else
-        await audio.song(
-          song.value.tempo_idx,
-          state.songSeconds,
-          state.songTempo,
-          state.songVolume,
-          cfg.SONG_CFG.S_VOLUME_MAX,
-        );
+        await audio.song(song.value.tempo_idx, duration => ({
+          seconds: Math.min(state.songSeconds, duration),
+          bpm: state.songTempo,
+          level: state.songVolume,
+          max: cfg.SONG_CFG.S_VOLUME_MAX,
+        }));
     } catch (e) {
       if (token === soundVersion) {
         stopAudio();
@@ -424,6 +424,7 @@ export function createStudio() {
     }
   }
   function seek(ratio) {
+    if (!Number.isFinite(ratio)) return;
     ratio = Math.max(0, Math.min(1, ratio));
     if (state.connected) {
       const rec = record.value;
@@ -528,6 +529,7 @@ export function createStudio() {
     connectionStatus,
     change,
     play,
+    pauseLocalPlayback,
     metronomeFrame,
     seek,
     tap,

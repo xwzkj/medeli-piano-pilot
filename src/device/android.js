@@ -206,7 +206,11 @@ export function createAndroidConnection(host, { connect, close, status, packetIn
     resume();
     host.dispatchEvent?.(new Event('pianopilot:foreground'));
   };
-  const hide = () => { nativeForeground = false; resume(); };
+  const hide = () => {
+    nativeForeground = false;
+    resume();
+    host.dispatchEvent?.(new Event('pianopilot:background'));
+  };
   return {
     pick: ({ onScan } = {}) => select('pick', { onScan }),
     selectCandidate: transport.selectCandidate,

@@ -1,21 +1,20 @@
 import * as MidiPackage from "@tonejs/midi";
 import { assetUrl } from "./assets.js";
+import { quarterFrame } from "./beat-clock.js";
 import { PianoSynth } from "./piano-synth/bundle.js";
 import { createPianoScore, pianoStateAt } from "./piano-score.js";
 const { Midi } = MidiPackage.default ?? MidiPackage;
 const SONG_OUTPUT_GAIN = 0.75;
 
 export function createAudio(onBeat, onSongTime, onSongEnd) {
-  let ctx, rhythmGain, songGain, clicks, metroClock, metroAnchor, songClock, beat = 0;
+  let ctx, rhythmGain, songGain, clicks, metroClock, metroAnchor, songClock;
   let score, cursor = 0, startTime = 0, origin = 0, rate = 1, request = 0;
   let piano, pianoLoading;
   const pendingClicks = [];
   const metroSources = new Set();
   function audibleTime() {
-    const stamp = ctx.getOutputTimestamp?.();
-    if (stamp?.contextTime > 0 && stamp.performanceTime > 0) {
-      return Math.min(ctx.currentTime, stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000);
-    }
+    // Keep the display on the scheduling clock, including during startup and
+    // on WebViews that report stalled or discontinuous output timestamps.
     return Math.max(0, ctx.currentTime - (ctx.baseLatency ?? 0) - (ctx.outputLatency ?? 0));
   }
   async function activate() {
@@ -54,12 +53,15 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     pendingClicks.length = 0;
     for (const source of metroSources) source.stop();
     metroSources.clear();
-    beat = 0;
   }
   function updateAudibleBeat(now) {
+    let latest;
     while (pendingClicks.length && pendingClicks[0].start <= now) {
-      metroAnchor = pendingClicks.shift();
-      onBeat(metroAnchor.beat);
+      latest = pendingClicks.shift();
+    }
+    if (latest) {
+      metroAnchor = latest;
+      onBeat(latest.beat, latest.bar);
     }
   }
   async function metro(settings) {
@@ -70,13 +72,17 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     const samples = await clicks;
     if (token !== request) return;
     stopMetro();
-    let next = ctx.currentTime + 0.018, side = 1;
+    let next = ctx.currentTime + 0.018, beat = 0, bar = 1, quarterPosition = 0;
     const run = () => {
       updateAudibleBeat(audibleTime());
       const now = ctx.currentTime;
       if (now + 0.032 < next) return;
       const { bpm, beats, denominator, level, max } = settings();
-      const interval = ((60 / bpm) * 4) / denominator;
+      // Offline rhythms also use quarter-note BPM; the meter's denominator
+      // determines the length of each displayed/audible beat.
+      const quarter = 60 / bpm;
+      const beatLength = 4 / (denominator || 4);
+      const interval = quarter * beatLength;
       const when = Math.max(next, now + 0.006);
       beat %= beats;
       volume("rhythm", level, max);
@@ -87,9 +93,10 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
       src.onended = () => { metroSources.delete(src); src.disconnect(); };
       src.start(when);
       next = when + interval;
-      pendingClicks.push({ start: when, end: next, side, beat });
-      side = -side;
+      pendingClicks.push({ start: when, beat, bar, quarter, quarterPosition });
+      quarterPosition = (quarterPosition + beatLength) % 2;
       beat = (beat + 1) % beats;
+      if (beat === 0) bar++;
     };
     run();
     metroClock = setInterval(run, 10);
@@ -131,9 +138,10 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     songClock = setInterval(run, 30);
     run();
   }
-  async function song(index, seconds, bpm, level, max) {
+  async function song(index, settings) {
     const token = ++request;
     await activate();
+    if (token !== request) return;
     if (score?.id !== index) {
       const midi = new Midi(await getFile(`midi/D${String(index).padStart(3, "0")}.mid`));
       if (token !== request) return;
@@ -142,17 +150,20 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     if (token !== request) return;
     await getPiano();
     if (token !== request) return;
+    const { seconds, bpm, level, max } = settings(score.duration);
     rate = bpm / score.bpm;
     volume("song", level, max);
-    schedule(Math.min(seconds, Math.max(0, score.duration - 0.01)));
+    schedule(seconds >= score.duration ? 0 : seconds);
   }
   return {
     metro,
     metroFrame() {
       if (!metroClock) return null;
       const now = audibleTime();
-      const active = pendingClicks.findLast(click => click.start <= now) ?? metroAnchor;
-      return active && { now, ...active };
+      updateAudibleBeat(now);
+      if (!metroAnchor) return null;
+      const { start, quarter, quarterPosition } = metroAnchor;
+      return quarterFrame(now, start, quarter, quarterPosition);
     },
     song,
     volume,
