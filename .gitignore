@@ -7,3 +7,10 @@ __pycache__/
 /android/.gradle/
 /android/**/build/
 /android/local.properties
+# Local signing material must never enter source control.
+*.jks
+*.keystore
+*.p12
+*.pfx
+**/*signing*.properties
+**/keystore.properties

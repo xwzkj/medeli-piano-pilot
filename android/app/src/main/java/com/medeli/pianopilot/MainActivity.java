@@ -32,9 +32,18 @@ import android.widget.FrameLayout;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+import javax.net.ssl.HttpsURLConnection;
 
 public class MainActivity extends Activity {
     private static final String WEB_HOST = "appassets.androidplatform.net";
@@ -257,6 +266,93 @@ public class MainActivity extends Activity {
     }
 
     private final class PianoBridge {
+        @JavascriptInterface public void checkForUpdatesAsync(String requestId) {
+            if (requestId == null || !requestId.matches("[a-zA-Z0-9-]{1,80}")) return;
+            Thread worker = new Thread(() -> {
+                String result = checkForUpdates();
+                runOnUiThread(() -> {
+                    if (web == null || isFinishing() || isDestroyed()) return;
+                    dispatch("__pianoPilotUpdateResult", "{\"id\":" + JSONObject.quote(requestId)
+                            + ",\"release\":" + result + "}");
+                });
+            }, "piano-update-check");
+            worker.setDaemon(true);
+            worker.start();
+        }
+        // The async entry point keeps startup checks off the WebView JavaScript thread.
+        @JavascriptInterface public String checkForUpdates() {
+            HttpsURLConnection connection = null;
+            try {
+                connection = (HttpsURLConnection) new URL(
+                        "https://api.github.com/repos/xwzkj/medeli-piano-pilot/releases/latest").openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setInstanceFollowRedirects(false);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "medeli-piano-pilot-Android");
+                int status = connection.getResponseCode();
+                if (status == 404) return "{\"error\":\"no-release\"}";
+                if (status == 403 || status == 429) return "{\"error\":\"rate-limit\"}";
+                if (status != 200) return "{\"error\":\"network\"}";
+                try (InputStream input = connection.getInputStream();
+                        ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        if (output.size() + count > 2 * 1024 * 1024) return "{\"error\":\"network\"}";
+                        output.write(buffer, 0, count);
+                    }
+                    return new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8)).toString();
+                }
+            } catch (IOException | org.json.JSONException | RuntimeException error) {
+                return "{\"error\":\"network\"}";
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }
+        @JavascriptInterface public boolean openReleasePage(String url) {
+            if (url == null) return false;
+            try {
+                URI uri = new URI(url);
+                String path = uri.getPath();
+                String releases = "/xwzkj/medeli-piano-pilot/releases";
+                if (!"https".equals(uri.getScheme()) || !"github.com".equals(uri.getRawAuthority())
+                        || uri.getRawUserInfo() != null || uri.getPort() != -1
+                        || uri.getRawQuery() != null || uri.getRawFragment() != null || path == null
+                        || !(releases.equals(path) || path.startsWith(releases + "/tag/"))) return false;
+                // Require literal repository routing; encoded separators cannot change the destination.
+                if (!uri.getRawPath().startsWith(releases) || path.indexOf('\\') >= 0) return false;
+                for (String segment : path.substring(1).split("/", -1)) {
+                    if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) return false;
+                    for (int i = 0; i < segment.length(); i++) {
+                        if (Character.isISOControl(segment.charAt(i))) return false;
+                    }
+                }
+                FutureTask<Boolean> open = new FutureTask<>(() -> {
+                    if (isFinishing() || isDestroyed()) return false;
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                .addCategory(Intent.CATEGORY_BROWSABLE));
+                        return true;
+                    } catch (RuntimeException error) {
+                        return false;
+                    }
+                });
+                runOnUiThread(open);
+                try {
+                    return open.get(5, TimeUnit.SECONDS);
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    open.cancel(false);
+                    return false;
+                } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException error) {
+                    open.cancel(false);
+                    return false;
+                }
+            } catch (URISyntaxException | RuntimeException error) {
+                return false;
+            }
+        }
         @JavascriptInterface public String getSystemPalette() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "null";
             String[] keys = { "a1", "a2", "n1", "n2" };

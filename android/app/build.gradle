@@ -4,6 +4,13 @@ plugins {
 
 def webRoot = rootProject.layout.projectDirectory.dir('..')
 def webBundle = layout.buildDirectory.dir('generated/pianoWeb')
+def packageVersion = new groovy.json.JsonSlurper().parse(webRoot.file('package.json').asFile).version
+// Signing secrets live outside the checkout; never fall back to the debug key for releases.
+def signingFile = new File(gradle.gradleUserHomeDir, 'piano-pilot-signing.properties')
+def releaseSigning = new Properties()
+if (signingFile.isFile()) signingFile.withInputStream { releaseSigning.load(it) }
+def signingFields = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+def hasReleaseSigning = signingFields.every { releaseSigning.getProperty(it)?.trim() }
 
 def buildPianoWeb = tasks.register('buildPianoWeb', Exec) {
     workingDir webRoot.asFile
@@ -27,7 +34,24 @@ android {
         minSdk 23
         targetSdk 36
         versionCode 1
-        versionName '1.0.0'
+        versionName packageVersion
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseSigning.getProperty('storeFile'))
+                storePassword releaseSigning.getProperty('storePassword')
+                keyAlias releaseSigning.getProperty('keyAlias')
+                keyPassword releaseSigning.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
     }
 
     compileOptions {
@@ -39,3 +63,11 @@ android {
 }
 
 tasks.named('preBuild').configure { dependsOn(buildPianoWeb) }
+tasks.configureEach {
+    if (name == 'validateSigningRelease') {
+        doFirst {
+            if (!hasReleaseSigning) throw new GradleException(
+                    'Configure storeFile, storePassword, keyAlias and keyPassword in the Gradle user home piano-pilot-signing.properties file.')
+        }
+    }
+}

@@ -25,6 +25,19 @@ import FavoritesPage from "./pages/FavoritesPage.vue";
 import SongPage from "./pages/SongPage.vue";
 import SettingsPage from "./pages/SettingsPage.vue";
 import StudioDialogs from "./StudioDialogs.vue";
+import SettingsInfo from "./pages/editors/SettingsInfo.vue";
+import { createUpdateState, updateKey } from "./update-state.js";
+const updates = createUpdateState(__APP_VERSION__);
+provide(updateKey, updates);
+const hasUpdate = computed(() => Boolean(updates.state.release?.newer));
+const aboutOpen = ref(false);
+function openAbout() {
+  drawer.value = false;
+  aboutOpen.value = true;
+}
+function refreshUpdates() {
+  if (!document.hidden) updates.refresh();
+}
 const studio = createStudio(),
   s = studio.state,
   drawer = ref(false);
@@ -84,6 +97,7 @@ function keydown(e) {
 }
 function visibilityChanged() {
   if (document.hidden) studio.pauseLocalPlayback();
+  else refreshUpdates();
 }
 onMounted(() => {
   route();
@@ -94,8 +108,13 @@ onMounted(() => {
   window.addEventListener("keydown", keydown);
   if (!s.connected) studio.openConnection();
   studio.device.attachAndroid();
+  updates.refresh();
+  window.addEventListener("online", refreshUpdates);
+  window.addEventListener("pianopilot:foreground", refreshUpdates);
 });
 onBeforeUnmount(() => {
+  window.removeEventListener("online", refreshUpdates);
+  window.removeEventListener("pianopilot:foreground", refreshUpdates);
   document.removeEventListener("visibilitychange", visibilityChanged);
   window.removeEventListener("pagehide", studio.pauseLocalPlayback);
   window.removeEventListener("pianopilot:background", studio.pauseLocalPlayback);
@@ -162,6 +181,11 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手`), {
           ><Settings2 :size="19" />设置</a>
       </nav>
       <div class="side-foot">
+        <button v-if="hasUpdate" type="button" class="sidebar-update" @click="openAbout">
+          <span class="update-dot" aria-hidden="true"></span>
+          <span><b>有新版本可用</b><small>{{ updates.state.release.version }} · 查看更新说明</small></span>
+          <ChevronRight :size="17" aria-hidden="true" />
+        </button>
         <div class="mode-card">
           <span class="mode-icon"
             ><component :is="s.connected ? Cable : studio.connectionBusy.value ? Bluetooth : Headphones" :size="19"
@@ -177,12 +201,12 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手`), {
       <header class="topbar">
         <div class="breadcrumb">
           <button
-            class="mobile-only round-icon"
-            aria-label="打开导航"
+            class="mobile-only round-icon menu-button"
+            :aria-label="hasUpdate ? '打开导航，有新版本可用' : '打开导航'"
             :aria-expanded="drawer"
             @click="drawer = true"
           >
-            <Menu /></button
+            <Menu /><span v-if="hasUpdate" class="menu-update-dot update-dot" aria-hidden="true"></span></button
           ><PanelLeft class="desktop-icon" :size="16" /><span class="workspace-label">工作台</span
           ><ChevronRight class="breadcrumb-separator" :size="14" /><b>{{ current.name }}</b>
         </div>
@@ -227,6 +251,7 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手`), {
         {{ n.name }}
       </mdui-navigation-bar-item>
     </mdui-navigation-bar>
+    <SettingsInfo v-if="aboutOpen" topic="about" :studio="studio" @close="aboutOpen = false" />
     <StudioDialogs :studio="studio" /><Transition name="fade"
       ><div v-if="s.toast" class="toast" role="status">
         <AudioLines :size="16" />{{ s.toast
@@ -236,3 +261,15 @@ watch(current, (x) => (document.title = `${x.name} · 美得理钢琴助手`), {
     ></Transition>
   </div>
 </template>
+
+<style scoped>
+.menu-button { position:relative; }
+.update-dot { flex:none; display:block; width:7px; height:7px; border-radius:50%; background:#d84444; }
+.menu-update-dot { position:absolute; top:5px; right:5px; box-shadow:0 0 0 2px var(--surface-container-low, #f1f4ed); }
+.sidebar-update { display:flex; align-items:center; gap:11px; width:100%; margin:16px 0 12px; padding:13px; border:1px solid var(--line); border-radius:14px; background:var(--surface-container-low); color:var(--ink); text-align:left; font:inherit; cursor:pointer; }
+.sidebar-update:hover { background:var(--surface-container-high); }
+.sidebar-update>span:nth-child(2) { flex:1; min-width:0; }
+.sidebar-update b { display:block; font-size:13px; font-weight:600; }
+.sidebar-update small { display:block; margin-top:4px; font-size:11px; color:var(--on-surface-variant); overflow-wrap:anywhere; }
+.sidebar-update>svg { flex:none; color:var(--on-surface-variant); }
+</style>

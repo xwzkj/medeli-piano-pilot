@@ -27,7 +27,9 @@ const hasControls = computed(() => localSupported.value || hasTheme.value || s.v
 const connecting = props.studio.connectionBusy
 const android = props.studio.device.isAndroid
 const hasUsb = props.studio.device.hasUsb
+const version = __APP_VERSION__
 const cards = [
+  ['updates','版本与更新',`当前版本 v${version}`,Info],
   ['guide','连接操作指南',hasUsb ? '蓝牙 MIDI 与 USB MIDI' : '蓝牙 MIDI',BookOpen],
   ['about','关于钢琴助手','项目来源与支持的设备',Info],
 ]

@@ -25,6 +25,8 @@
 
 构建需要 Node.js、JDK 17 或以上及 Android SDK Platform 36。先在仓库根目录运行 `npm ci`，再进入 `android` 运行 `./gradlew assembleDebug`。Windows 命令提示符使用 `gradlew.bat assembleDebug`。Gradle 会同时构建并打包网页资源。
 
+正式签名配置保存在仓库外的 Gradle 用户目录（默认 `~/.gradle/`）下，文件名为 `piano-pilot-signing.properties`，包含 `storeFile`、`storePassword`、`keyAlias`、`keyPassword` 四项；`storeFile` 使用本机密钥的绝对路径（Windows 推荐正斜杠）。不要把真实签名配置或密钥加入仓库。配置后在 `android` 目录运行 `./gradlew assembleRelease`（Windows 命令提示符用 `gradlew.bat assembleRelease`），产物为 `android/app/build/outputs/apk/release/app-release.apk`。缺少配置会使正式签名任务失败，不会使用调试密钥替代。后续版本必须沿用同一个签名密钥；版本名称读取根 `package.json`，每次正式更新还需递增 `android/app/build.gradle` 的 `versionCode`。
+
 ## 原始解包资料
 
 这份资料从[官方 Android 安装包](./sppiano_原app.apk)提取，供 Web Bluetooth 版本实现设备连接、状态同步和五个功能页面。设备控制沿 **BLE-MIDI → Medeli SysEx** 传输。App 内的音色、节奏和曲目是离线默认目录，成功连接后会换成琴提供的表。
