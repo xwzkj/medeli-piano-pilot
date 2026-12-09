@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build && node scripts/standalone.mjs",
+    "build": "node scripts/build-piano-synth.mjs && vite build && node scripts/standalone.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.*"
   },

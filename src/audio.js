@@ -1,23 +1,13 @@
 import * as MidiPackage from "@tonejs/midi";
 import { assetUrl } from "./assets.js";
+import { PianoSynth } from "./piano-synth/bundle.js";
+import { createPianoScore, pianoStateAt } from "./piano-score.js";
 const { Midi } = MidiPackage.default ?? MidiPackage;
 
 export function createAudio(onBeat, onSongTime, onSongEnd) {
-  let ctx,
-    rhythmGain,
-    songGain,
-    clicks,
-    metroClock,
-    metroAnchor,
-    songClock,
-    beat = 0;
-  let score,
-    cursor = 0,
-    startTime = 0,
-    origin = 0,
-    rate = 1,
-    request = 0;
-  const voices = new Set();
+  let ctx, rhythmGain, songGain, clicks, metroClock, metroAnchor, songClock, beat = 0;
+  let score, cursor = 0, startTime = 0, origin = 0, rate = 1, request = 0;
+  let piano, pianoLoading;
   const pendingClicks = [];
   const metroSources = new Set();
   function audibleTime() {
@@ -29,15 +19,20 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   }
   async function activate() {
     if (!ctx) {
-      ctx = new AudioContext();
+      ctx = new AudioContext({ latencyHint: "interactive" });
       rhythmGain = ctx.createGain();
       rhythmGain.connect(ctx.destination);
       songGain = ctx.createGain();
-      const limiter = ctx.createDynamicsCompressor();
-      songGain.connect(limiter);
-      limiter.connect(ctx.destination);
+      songGain.gain.value = 0.06;
+      songGain.connect(ctx.destination);
     }
     if (ctx.state !== "running") await ctx.resume();
+  }
+  async function getPiano() {
+    pianoLoading ??= PianoSynth.create({ context: ctx, destination: songGain, volume: 1 })
+      .then(value => (piano = value))
+      .catch(error => { pianoLoading = null; throw error; });
+    return pianoLoading;
   }
   async function getFile(path) {
     const res = await fetch(assetUrl(path));
@@ -46,8 +41,10 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   }
   function volume(kind, v, max = 10) {
     const gain = kind === "song" ? songGain : rhythmGain;
-    if (gain)
-      gain.gain.setTargetAtTime(v / Math.max(1, max), ctx.currentTime, 0.008);
+    if (gain) {
+      const normalized = v / Math.max(1, max);
+      gain.gain.setTargetAtTime(kind === "song" ? 0.06 * normalized : normalized, ctx.currentTime, 0.025);
+    }
   }
   function stopMetro() {
     clearInterval(metroClock);
@@ -67,19 +64,12 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   async function metro(settings) {
     const token = ++request;
     await activate();
-    clicks ??= Promise.all(
-      ["click1", "click2"].map(async (name) =>
-        ctx.decodeAudioData(await getFile(`audio/${name}.wav`)),
-      ),
-    ).catch((e) => {
-      clicks = null;
-      throw e;
-    });
+    clicks ??= Promise.all(["click1", "click2"].map(async name => ctx.decodeAudioData(await getFile(`audio/${name}.wav`))))
+      .catch(e => { clicks = null; throw e; });
     const samples = await clicks;
     if (token !== request) return;
     stopMetro();
-    let next = ctx.currentTime + 0.018;
-    let side = 1;
+    let next = ctx.currentTime + 0.018, side = 1;
     const run = () => {
       updateAudibleBeat(audibleTime());
       const now = ctx.currentTime;
@@ -93,10 +83,7 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
       src.buffer = samples[beat ? 1 : 0];
       src.connect(rhythmGain);
       metroSources.add(src);
-      src.onended = () => {
-        metroSources.delete(src);
-        src.disconnect();
-      };
+      src.onended = () => { metroSources.delete(src); src.disconnect(); };
       src.start(when);
       next = when + interval;
       pendingClicks.push({ start: when, end: next, side, beat });
@@ -109,73 +96,35 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   function silence() {
     clearInterval(songClock);
     songClock = null;
-    for (const osc of voices) {
-      try {
-        osc.stop();
-      } catch {}
-    }
-    voices.clear();
+    piano?.panic();
   }
-  function playNote(note, when, duration) {
-    const frequency = 440 * 2 ** ((note.midi - 69) / 12);
-    const env = ctx.createGain();
-    env.connect(songGain);
-    const peak = 0.16 * note.velocity;
-    const release = Math.max(0.06, Math.min(3, duration));
-    env.gain.setValueAtTime(0.00001, when);
-    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak), when + 0.006);
-    env.gain.exponentialRampToValueAtTime(
-      Math.max(0.0001, peak * 0.24),
-      when + Math.min(0.5, release),
-    );
-    env.gain.exponentialRampToValueAtTime(0.00001, when + release + 0.15);
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.value = frequency;
-    osc.connect(env);
-    voices.add(osc);
-    osc.onended = () => {
-      voices.delete(osc);
-      osc.disconnect();
-      env.disconnect();
-    };
-    osc.start(when);
-    osc.stop(when + release + 0.16);
+  function playEvent(event, when) {
+    if (event.type === "on") piano.noteOn(event.midi, event.velocity, when);
+    else if (event.type === "off") piano.noteOff(event.midi, when);
+    else piano.setPedal(event.value, when);
   }
-  const position = () =>
-    Math.min(
-      score?.duration ?? 0,
-      origin + (songClock ? (ctx.currentTime - startTime) * rate : 0),
-    );
+  const position = () => Math.min(score?.duration ?? 0, origin + (songClock ? (ctx.currentTime - startTime) * rate : 0));
   function schedule(seconds) {
     silence();
     origin = Math.max(0, seconds);
     startTime = ctx.currentTime;
-    let lo = 0,
-      hi = score.notes.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (score.notes[mid].time < origin) lo = mid + 1;
-      else hi = mid;
+    const state = pianoStateAt(score, origin);
+    cursor = state.cursor;
+    piano.setPedal(state.pedal, startTime);
+    for (const note of state.held) {
+      const age = Math.max(0, origin - note.time);
+      piano.noteOn(note.midi, note.velocity * Math.exp(-age / 5), startTime);
+      if (note.released) piano.noteOff(note.midi, startTime + 0.005);
     }
-    cursor = lo;
     function run() {
-      const pos = position();
-      const limit = pos + 0.12 * rate;
-      while (cursor < score.notes.length && score.notes[cursor].time < limit) {
-        const n = score.notes[cursor++];
-        if (n.time + n.duration < pos) continue;
-        playNote(
-          n,
-          ctx.currentTime + Math.max(0, (n.time - pos) / rate),
-          n.duration / rate,
-        );
+      const pos = position(), limit = pos + 0.12 * rate;
+      while (cursor < score.events.length && score.events[cursor].time < limit) {
+        const event = score.events[cursor++];
+        playEvent(event, startTime + Math.max(0, (event.time - origin) / rate));
       }
       onSongTime(pos, score.duration);
       if (pos >= score.duration) {
-        silence();
-        origin = 0;
-        onSongEnd();
+        silence(); origin = 0; onSongEnd();
       }
     }
     songClock = setInterval(run, 30);
@@ -185,19 +134,12 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     const token = ++request;
     await activate();
     if (score?.id !== index) {
-      const midi = new Midi(
-        await getFile(`midi/D${String(index).padStart(3, "0")}.mid`),
-      );
+      const midi = new Midi(await getFile(`midi/D${String(index).padStart(3, "0")}.mid`));
       if (token !== request) return;
-      score = {
-        id: index,
-        notes: midi.tracks
-          .flatMap((t) => t.notes)
-          .sort((a, b) => a.time - b.time),
-        duration: midi.duration,
-        bpm: midi.header.tempos[0]?.bpm || 120,
-      };
+      score = createPianoScore(midi, index);
     }
+    if (token !== request) return;
+    await getPiano();
     if (token !== request) return;
     rate = bpm / score.bpm;
     volume("song", level, max);
@@ -213,21 +155,10 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
     },
     song,
     volume,
-    seek(seconds) {
-      if (songClock) schedule(seconds);
-    },
+    seek(seconds) { if (songClock) schedule(seconds); },
     songRate(bpm) {
-      if (songClock) {
-        const p = position();
-        rate = bpm / score.bpm;
-        schedule(p);
-      }
+      if (songClock) { const p = position(); rate = bpm / score.bpm; schedule(p); }
     },
-    stop() {
-      request++;
-      stopMetro();
-      silence();
-      origin = 0;
-    },
+    stop() { request++; stopMetro(); silence(); origin = 0; },
   };
 }

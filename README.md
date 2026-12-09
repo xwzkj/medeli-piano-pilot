@@ -4,13 +4,13 @@
 
 - **节拍器**支持 50 个节奏、分组搜索、击拍测速、音量与播放。离线时使用原包的强弱拍 WAV，完整节奏伴奏由实琴演奏。
 - **音色与收藏**支持分离或叠加声部、机型可用的音色参数、四个记忆库共 16 个位置。离线配置和各台琴的配置分别保存在当前浏览器。
-- **歌曲**支持本地 MIDI 合成播放、上下首、音量与进度定位。实琴模式使用设备曲号和独立速度表。
+- **歌曲**支持本地 MIDI 数字钢琴合成播放、上下首、音量与进度定位。合成器 DSP 与 AudioWorklet 源码内置于 `src/piano-synth/`，按曲目力度、松键和 CC64 延音踏板发声，支持变速和定位后的踏板状态恢复；混音使用平滑软限幅，并对淡出声部计入发声上限，避免逐样本硬压缩带来的失真和快速 MIDI 事件造成的声部失控。独立 HTML 与 Android WebView 均通过离线 data 模块加载 AudioWorklet。无需下载钢琴采样或依赖独立合成器项目。实琴模式使用设备曲号和独立速度表。
 - **应用外观**。在「设置 → 应用外观」用内置色板选色，或恢复默认绿。支持动态配色的 Android 12 及以上设备默认跟随系统配色，切换会记忆。桌面图标始终使用系统配色，状态栏和底部手势条也会随主题着色。
 - **设备与设置**支持蓝牙 MIDI 和 USB MIDI。打开页面时会提示连接钢琴，也可选择「暂不连接」，继续使用本地模式。握手后下载或复用设备的五张表，并同步实时参数。连接前会分别检查 Web Bluetooth / Web MIDI、安全环境与页面权限策略，不支持的连接方式会置灰并说明原因；Android App 使用原生连接能力。连接弹窗和操作指南均提供疑难解答：安卓、Windows 请使用最新版 Chrome / Edge，iPhone / iPad（iOS / iPadOS 18 及以上）可安装 [Beacio](https://apps.apple.com/cn/app/beacio/id6761301368)，在「设置 → App → Safari → 扩展 → beacio」启用扩展并允许访问本网站，然后继续用 Safari 打开页面，刷新后连接蓝牙 MIDI。Beacio 提供 Web Bluetooth 支持，USB MIDI 仍以浏览器实际能力为准。API 可用不代表已获得权限或设备可用，实际授权仍在连接时进行。连接弹窗也支持深链传入的 `?name=` 蓝牙名称前缀。本机键盘发声和灯光选项按设备能力显示。
 
 ### 本地开发与静态部署
 
-在项目根目录运行 `npm ci`，然后运行 `npm run dev`。运行 `npm test` 执行离线验证，`npm run build` 生成独立网页以及可部署到静态服务器的 `dist/`。通过 `npm run preview` 可在 localhost 预览生产版。硬件连接请使用支持相应 API 的浏览器，并通过 HTTPS 或 localhost 访问。当前验证覆盖浏览器离线操作及模拟 MIDI 设备，具体钢琴型号仍需联机核验。
+在项目根目录运行 `npm ci`，然后运行 `npm run dev`。运行 `npm test` 执行离线验证，`npm run build` 从 `src/piano-synth/` 构建 DSP/AudioWorklet，再生成独立网页以及可部署到静态服务器的 `dist/`。通过 `npm run preview` 可在 localhost 预览生产版。硬件连接请使用支持相应 API 的浏览器，并通过 HTTPS 或 localhost 访问。当前验证覆盖浏览器离线操作及模拟 MIDI 设备，具体钢琴型号仍需联机核验。
 
 ## Android 版
 

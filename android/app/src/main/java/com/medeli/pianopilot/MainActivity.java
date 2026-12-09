@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     // Navigation buttons before Android 8.1 can only be white, so keep that bar dark.
     private static final int LEGACY_NAV_COLOR = 0xff20251d;
     private static final Map<String, String> ASSET_HEADERS = java.util.Collections.singletonMap(
-            "Content-Security-Policy", "default-src 'self'; script-src 'self'; "
+            "Content-Security-Policy", "default-src 'self'; script-src 'self' data:; "
                     + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; "
                     + "media-src 'self' data: blob:; object-src 'none'; frame-src 'none'; "
                     + "base-uri 'none'; form-action 'none'");
