@@ -67,7 +67,7 @@ function closed() {
 .brand-icon { display:grid; place-items:center; flex:none; width:48px; height:48px; border-radius:15px; background:var(--secondary-container); color:var(--on-secondary-container); }
 .brand-eyebrow { display:block; margin-bottom:2px; color:var(--muted); font-size:10px; font-weight:650; letter-spacing:.14em; line-height:1.4; }
 .about-brand h3 { margin:0; color:var(--ink); font-size:22px; line-height:1.3; font-weight:650; letter-spacing:-.04em; }
-.support-content .brand-description { max-width:46ch; margin:13px 0 0; color:var(--on-surface-variant); font-size:13px; line-height:1.75; }
+.support-content .brand-description { margin:13px 0 0; color:var(--on-surface-variant); font-size:13px; line-height:1.75; }
 .about dl { margin:0; font-size:12px; }
 .about dl div { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--line); }
 .about dt { color:var(--muted); flex:none; }
