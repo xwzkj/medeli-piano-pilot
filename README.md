@@ -10,7 +10,9 @@
 
 ### 本地开发与静态部署
 
-在项目根目录运行 `npm ci`，然后运行 `npm run dev`。运行 `npm test` 执行离线验证，`npm run build` 从 `src/piano-synth/` 构建 DSP/AudioWorklet，再生成独立网页以及可部署到静态服务器的 `dist/`。通过 `npm run preview` 可在 localhost 预览生产版。硬件连接请使用支持相应 API 的浏览器，并通过 HTTPS 或 localhost 访问。当前验证覆盖浏览器离线操作及模拟 MIDI 设备，具体钢琴型号仍需联机核验。
+在项目根目录运行 `npm ci`，然后运行 `npm run dev`。运行 `npm test` 执行离线验证。部署网站使用 `npm run build:web`：从 `src/piano-synth/` 构建 DSP/AudioWorklet，并生成 `dist/`，其中 HTML、JS、CSS、字体和图片分别输出，MIDI 和音效作为独立文件按需请求，避免首次加载下载整个离线包。构建使用相对资源路径，可部署在 GitHub Pages 的仓库子路径或自定义域名。`npm run build` 则保留原有离线单文件构建。通过 `npm run preview` 可在 localhost 预览生产版。硬件连接请使用支持相应 API 的浏览器，并通过 HTTPS 或 localhost 访问。当前验证覆盖浏览器离线操作及模拟 MIDI 设备，具体钢琴型号仍需联机核验。
+
+仓库已配置 [GitHub Pages 自动部署](./.github/workflows/pages.yml)。首次使用时，在 GitHub 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。之后每次向仓库默认分支推送提交，都会依次安装依赖、运行测试、构建网页版并部署 `dist/`；也可在 Actions 中手动运行 **Deploy web to GitHub Pages**。其他分支的提交不更新线上站点。部署完成后，工作流的 `github-pages` 环境会显示访问地址。
 
 ## Android 版
 
