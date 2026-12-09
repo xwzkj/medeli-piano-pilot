@@ -17,9 +17,9 @@ export const PIANO_MAX_MIDI = 108;
 
 export const DEFAULT_PARAMS = {
   a4: 440,
-  brightness: 0.52,
-  hammer: 0.58,
-  resonance: 0.34,
+  brightness: 0.46,
+  hammer: 0.50,
+  resonance: 0.38,
   inharmonicity: 0.5,
   stereoWidth: 0.62,
   tuneCents: 0,
@@ -66,7 +66,7 @@ function makeNoiseBuffer() {
     const white = (seed / 4294967296) * 2 - 1;
     // A touch of pink-ish tilt makes hammer noise feel like wood/felt, not hiss.
     lp += 0.18 * (white - lp);
-    buf[i] = white * 0.72 + lp * 0.55;
+    buf[i] = white * 0.50 + lp * 0.82;
   }
   return buf;
 }
@@ -205,9 +205,55 @@ function dampingCoef(midi, pedal, sr) {
 }
 
 function softClip(x) {
-  if (x > 0.86) return 0.86 + 0.14 * Math.tanh((x - 0.86) / 0.14);
-  if (x < -0.86) return -0.86 + 0.14 * Math.tanh((x + 0.86) / 0.14);
+  if (x > 0.96) return 0.96 + 0.04 * Math.tanh((x - 0.96) / 0.04);
+  if (x < -0.96) return -0.96 + 0.04 * Math.tanh((x + 0.96) / 0.04);
   return x;
+}
+
+// Linked stereo look-ahead limiter: preserve the original waveform until the
+// peak approaches full scale, then apply a smooth gain envelope to both sides.
+class PeakLimiter {
+  constructor(sampleRate) {
+    this.lookahead = Math.max(1, Math.round(sampleRate * 0.004));
+    this.left = new Float32Array(this.lookahead);
+    this.right = new Float32Array(this.lookahead);
+    this.index = 0;
+    this.frame = 0;
+    this.peaks = new Float64Array(this.lookahead + 2);
+    this.peakFrames = new Float64Array(this.lookahead + 2);
+    this.head = 0;
+    this.tail = 0;
+    this.gain = 1;
+    this.release = Math.exp(-1 / (sampleRate * 0.075));
+  }
+
+  process(outL, outR, frames) {
+    for (let i = 0; i < frames; i++) {
+      const l = outL[i], r = outR[i];
+      const size = this.peaks.length;
+      while (this.head !== this.tail && this.peakFrames[this.head] < this.frame - this.lookahead) {
+        this.head = (this.head + 1) % size;
+      }
+      const peak = Math.max(Math.abs(l), Math.abs(r));
+      // Monotonic queue keeps the window maximum in amortized constant time.
+      while (this.head !== this.tail) {
+        const last = (this.tail + size - 1) % size;
+        if (this.peaks[last] > peak) break;
+        this.tail = last;
+      }
+      this.peaks[this.tail] = peak;
+      this.peakFrames[this.tail] = this.frame++;
+      this.tail = (this.tail + 1) % size;
+      const windowPeak = this.peaks[this.head];
+      const target = windowPeak > 0.94 ? 0.94 / windowPeak : 1;
+      this.gain = target < this.gain ? target : target + (this.gain - target) * this.release;
+      outL[i] = this.left[this.index] * this.gain;
+      outR[i] = this.right[this.index] * this.gain;
+      this.left[this.index] = l;
+      this.right[this.index] = r;
+      this.index = (this.index + 1) % this.lookahead;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -227,6 +273,7 @@ export class PianoEngine {
     this.noiseBuf = makeNoiseBuffer();
     this.nyquist = this.sampleRate * 0.5;
     this.reverb = new Reverb(this.sampleRate);
+    this.limiter = new PeakLimiter(this.sampleRate);
     this.reverb.set(this.params.resonance, 0.44);
     this.dcInL = 0;
     this.dcInR = 0;
@@ -261,6 +308,7 @@ export class PianoEngine {
     this.pitchBend = 0;
     this.pedalNoise = null;
     this.reverb = new Reverb(this.sampleRate);
+    this.limiter = new PeakLimiter(this.sampleRate);
     this.reverb.set(this.params.resonance, 0.44);
   }
 
@@ -437,9 +485,11 @@ export class PianoEngine {
     let sumAmp = 0;
 
     for (let s = 0; s < nStrings; s++) {
+      // Close unison strings beat slowly against one another on a real piano.
       const detune = nStrings === 1
         ? 0
-        : (s - (nStrings - 1) / 2) * detuneSpread;
+        : (s - (nStrings - 1) / 2) * detuneSpread +
+          0.12 * Math.sin(midi * 1.71 + s * 2.39) + 0.035 * Math.sin(midi * 0.37 + s * 4.1);
       const stringF0 = f0Base * Math.pow(2, detune / 1200);
       const parts = [];
 
@@ -451,8 +501,10 @@ export class PianoEngine {
         let amp = Math.pow(n, -0.98 - 0.14 * (1 - bright));
         amp *= Math.exp(-n / (4.5 + 22 * bright * Math.pow(v, 0.52)));
         amp *= bodyFormant(freq);
-        // Strike point: a shallow notch around the 7th partial.
-        amp *= 0.84 + 0.16 * Math.abs(Math.sin(Math.PI * n * 0.132));
+        // Felt hammer contact and strike position shape a non-uniform spectrum.
+        const strikePoint = 0.115 + 0.012 * Math.sin(midi * 0.19);
+        amp *= 0.28 + 0.72 * Math.abs(Math.sin(Math.PI * n * strikePoint));
+        amp *= 0.94 + 0.06 * Math.sin(midi * 0.73 + n * 1.91 + s * 0.47);
         // Air / radiation rolloff.
         const radiationCutoff = 3800 + 2400 * v;
         amp *= 1 / (1 + Math.pow(freq / radiationCutoff, 2.8));
@@ -486,8 +538,9 @@ export class PianoEngine {
             (1 + Math.pow(freq / 4200, 1.25) * 0.80) /
             (1 + 0.045 * Math.pow(n - 1, 1.35)),
         );
-        const fastMix = clamp(0.12 + 0.46 * (n / Math.max(1, maxPartial)) + 0.18 * v, 0, 0.78);
-        const fastTau = clamp(Tn * 0.20, 0.018, 0.55);
+        // Upper modes lose energy sooner; low modes retain the wooden aftersound.
+        const fastMix = clamp(0.18 + 0.48 * (n / Math.max(1, maxPartial)) + 0.12 * v, 0, 0.82);
+        const fastTau = clamp(Tn * (0.10 + 0.045 / n), 0.012, 0.38);
         const ampFast = amp * scale * fastMix;
         const ampSlow = amp * scale * (1 - fastMix);
 
@@ -753,22 +806,21 @@ export class PianoEngine {
     this.reverb.process(outL, outR, n);
     const master = clamp(this.params.master, 0, 1);
     for (let i = 0; i < n; i++) {
-      // Keep gain independent of each instantaneous sample: sample-by-sample
-      // peak normalization amplitude-modulates the waveform and adds audible
-      // harmonics. This smooth soft knee bounds dense chords without that jump.
-      let l = softClip(outL[i] * master);
-      let r = softClip(outR[i] * master);
+      let l = outL[i] * master;
+      let r = outR[i] * master;
 
       // ~4 Hz DC blocker, prevents asymmetric hammer noise from offsetting the mix.
       this.dcL = l - this.dcInL + 0.9994 * this.dcL;
       this.dcR = r - this.dcInR + 0.9994 * this.dcR;
       this.dcInL = l;
       this.dcInR = r;
-      l = softClip(this.dcL);
-      r = softClip(this.dcR);
-
-      outL[i] = l;
-      outR[i] = r;
+      outL[i] = this.dcL;
+      outR[i] = this.dcR;
+    }
+    this.limiter.process(outL, outR, n);
+    for (let i = 0; i < n; i++) {
+      outL[i] = softClip(outL[i]);
+      outR[i] = softClip(outR[i]);
     }
   }
 }

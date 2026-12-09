@@ -3,6 +3,7 @@ import { assetUrl } from "./assets.js";
 import { PianoSynth } from "./piano-synth/bundle.js";
 import { createPianoScore, pianoStateAt } from "./piano-score.js";
 const { Midi } = MidiPackage.default ?? MidiPackage;
+const SONG_OUTPUT_GAIN = 0.75;
 
 export function createAudio(onBeat, onSongTime, onSongEnd) {
   let ctx, rhythmGain, songGain, clicks, metroClock, metroAnchor, songClock, beat = 0;
@@ -23,7 +24,7 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
       rhythmGain = ctx.createGain();
       rhythmGain.connect(ctx.destination);
       songGain = ctx.createGain();
-      songGain.gain.value = 0.06;
+      songGain.gain.value = SONG_OUTPUT_GAIN;
       songGain.connect(ctx.destination);
     }
     if (ctx.state !== "running") await ctx.resume();
@@ -42,8 +43,8 @@ export function createAudio(onBeat, onSongTime, onSongEnd) {
   function volume(kind, v, max = 10) {
     const gain = kind === "song" ? songGain : rhythmGain;
     if (gain) {
-      const normalized = v / Math.max(1, max);
-      gain.gain.setTargetAtTime(kind === "song" ? 0.06 * normalized : normalized, ctx.currentTime, 0.025);
+      const normalized = Math.min(1, Math.max(0, v / Math.max(1, max)));
+      gain.gain.setTargetAtTime(kind === "song" ? SONG_OUTPUT_GAIN * normalized : normalized, ctx.currentTime, 0.025);
     }
   }
   function stopMetro() {
