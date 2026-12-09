@@ -4,6 +4,7 @@ import { nibbles, parseManifest, parseTable, sum16, unpackTable } from './tables
 import { openBluetooth, openMidi } from './transports.js';
 import { createAndroidConnection } from './android.js';
 import { createTableCache } from './cache.js';
+import { connectionCapabilities } from './capabilities.js';
 
 export { encodeCommand, encodeFavourite, parseSnapshot, parseNotification } from './commands.js';
 export { sysex, parseSysex, blePackets, createBleDecoder } from './wire.js';
@@ -213,6 +214,7 @@ export function createPianoDevice({ onEvent = () => {}, navigator: nav = globalT
   return {
     isAndroid: !!android,
     hasUsb: !android || android.hasUsb,
+    getConnectionCapabilities: () => connectionCapabilities({ navigator: nav, host, android }),
     attachAndroid: () => android?.attach(),
     detachAndroid() {
       if (android) {

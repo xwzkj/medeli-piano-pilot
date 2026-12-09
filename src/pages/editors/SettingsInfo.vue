@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Bluetooth, Link2, Usb } from 'lucide-vue-next'
 import EditorSheet from './EditorSheet.vue'
+import ConnectionTroubleshooting from '../../ConnectionTroubleshooting.vue'
 
 const props = defineProps({ topic: {type:String,required:true}, studio:{type:Object,required:true} })
 const emit = defineEmits(['close'])
@@ -41,6 +42,7 @@ function closed() {
       <div v-if="hasUsb" class="guide-modes" aria-label="指南连接方式"><button type="button" :aria-pressed="guide==='ble'" @click="guide='ble'"><Bluetooth :size="16"/>蓝牙 MIDI</button><button type="button" :aria-pressed="guide==='usb'" @click="guide='usb'"><Usb :size="16"/>USB MIDI</button></div>
       <ol class="steps"><li v-for="([label,description],index) in steps[guide]" :key="label"><span>{{index+1}}</span><div><h3>{{ label }}</h3><p>{{ description }}</p></div></li></ol>
       <details class="tip"><summary>找不到我的钢琴</summary><p>{{ troubleshooting }}</p></details>
+      <ConnectionTroubleshooting :android="android" />
       <button type="button" class="connect" @click="connect"><Link2 :size="16"/>{{ studio.state.connected ? '管理连接' : '连接钢琴' }}</button>
     </section>
     <section v-else class="support-content about">

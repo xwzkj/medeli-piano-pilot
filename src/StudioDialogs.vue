@@ -10,6 +10,7 @@ import {
   Headphones,
   LoaderCircle,
 } from "lucide-vue-next";
+import ConnectionTroubleshooting from './ConnectionTroubleshooting.vue';
 const { studio } = defineProps({ studio: Object }),
   s = studio.state;
 const dialog = ref(null),
@@ -29,6 +30,10 @@ const dialog = ref(null),
   connectionTitle = ref(null);
 const android = studio.device.isAndroid;
 const hasUsb = studio.device.hasUsb;
+const capabilities = ref(studio.device.getConnectionCapabilities());
+function refreshCapabilities() {
+  capabilities.value = studio.device.getConnectionCapabilities();
+}
 const working = computed(() => busy.value || studio.connectionBusy.value);
 const connectionError = computed(() => err.value || s.connectionMessage);
 const picking = computed(() => android && s.phase === "choosing");
@@ -78,6 +83,8 @@ function updateBlePicker(event) {
   }
 }
 function connectBluetooth() {
+  refreshCapabilities();
+  if (!capabilities.value.bluetooth.supported) return;
   if (android) {
     showConnectionPage("ble");
     refreshNfcLinkStatus();
@@ -121,6 +128,7 @@ watch(
   async (open) => {
     await nextTick();
     if (open) {
+      refreshCapabilities();
       err.value = "";
       name.value =
         s.slots[s.saveIndex]?.name ||
@@ -145,6 +153,8 @@ async function run(task) {
   }
 }
 async function loadUsbPorts() {
+  refreshCapabilities();
+  if (!capabilities.value.midi.supported) return;
   const request = ++usbRequest;
   usbLoading.value = true;
   err.value = "";
@@ -163,6 +173,8 @@ async function loadUsbPorts() {
   }
 }
 function openUsbPage() {
+  refreshCapabilities();
+  if (!capabilities.value.midi.supported) return;
   showConnectionPage("usb");
   loadUsbPorts();
 }
@@ -281,19 +293,22 @@ function accept() {
       </template>
       <template v-else>
         <p>{{ android ? (hasUsb ? "开启钢琴的蓝牙 MIDI，或使用 USB 数据线连接钢琴与手机或平板。" : "开启钢琴的蓝牙 MIDI，并让钢琴靠近手机。") : "开启钢琴的蓝牙 MIDI 并让钢琴靠近电脑，或使用 USB 数据线。" }}</p>
-        <button class="method" :disabled="working" @click="connectBluetooth">
+        <button class="method" :disabled="working || !capabilities.bluetooth.supported" @click="connectBluetooth">
           <Bluetooth />
-          <span><b>连接蓝牙 MIDI</b><small>{{ android ? '在应用中选择附近的钢琴' : '在浏览器中选择附近的钢琴' }}</small></span>
+          <span><b>连接蓝牙 MIDI</b><small>{{ capabilities.bluetooth.message || (android ? '在应用中选择附近的钢琴' : '在浏览器中选择附近的钢琴') }}</small></span>
           <ChevronRight :size="17" aria-hidden="true" />
         </button>
-        <button v-if="hasUsb" class="method" :disabled="working" @click="openUsbPage">
-          <Usb /><span><b>USB MIDI</b><small>查找已连接的 MIDI 端口</small></span><ChevronRight :size="17" aria-hidden="true" />
+        <button v-if="hasUsb" class="method" :disabled="working || !capabilities.midi.supported" @click="openUsbPage">
+          <Usb /><span><b>USB MIDI</b><small>{{ capabilities.midi.message || '查找已连接的 MIDI 端口' }}</small></span><ChevronRight :size="17" aria-hidden="true" />
         </button>
-        <details v-if="!android" class="advanced">
-          <summary>蓝牙连接选项</summary>
-          <label>设备名称前缀<input v-model="prefix" placeholder="可选" /></label>
-          <label>自定义服务 UUID<input v-model="service" placeholder="可选" /></label>
-        </details>
+        <div class="connection-extras">
+          <details v-if="!android" class="connection-disclosure">
+            <summary>蓝牙连接选项</summary>
+            <label>设备名称前缀<input v-model="prefix" placeholder="可选" /></label>
+            <label>自定义服务 UUID<input v-model="service" placeholder="可选" /></label>
+          </details>
+          <ConnectionTroubleshooting :android="android" />
+        </div>
         <p v-if="connectionError && !working" class="error" role="alert">{{ connectionError }}</p>
         <p class="local-note">
           <Headphones :size="16" />本地模式可试听歌曲与基础节拍。
@@ -340,6 +355,13 @@ function accept() {
 </template>
 
 <style scoped>
+.method:disabled {
+  opacity: 1;
+  color: var(--on-surface-variant);
+  background: var(--surface-container-high);
+}
+.method:disabled > svg, .method:disabled b { opacity: .5; }
+.method small { line-height: 1.5; white-space: normal; }
 .ble-picker {
   margin: 0;
   padding: 0;

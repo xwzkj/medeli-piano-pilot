@@ -908,14 +908,48 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 2px;
   color: var(--on-surface-variant);
 }
-.advanced {
-  margin: 15px 0;
-  font-size: 12px;
+.connection-extras {
+  margin: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.connection-disclosure {
+  padding: 0 12px;
+  font-size: 14px;
   color: var(--palette-on-surface-variant, #5c6c5d);
 }
-.advanced summary {
-  cursor: pointer;
+.connection-extras > .connection-disclosure + .connection-disclosure {
+  border-top: 1px solid var(--line);
 }
+.connection-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.connection-disclosure > summary::-webkit-details-marker { display: none; }
+.connection-disclosure > summary::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.connection-disclosure[open] > summary::before { transform: rotate(45deg); }
+.connection-disclosure > summary:hover { background: var(--surface-container-high); }
+.connection-disclosure > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.connection-disclosure[open] { padding-bottom: 14px; }
+.connection-disclosure > label { margin-inline: 18px; }
+.connection-disclosure > ul { margin-inline: 8px; }
 .connection-info {
   background: var(--secondary-container);
   color: var(--on-secondary-container);
