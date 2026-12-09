@@ -215,11 +215,10 @@ function resetFilters() {
 @media (max-width: 565px) {
   .catalog-category { flex-basis: 43%; }
   .catalog-scroll {
-    max-height: none;
-    overflow: visible;
+    max-height: clamp(250px, 55dvh, 520px);
     padding-inline: 4px;
   }
-  .catalog-section h3 { position: static; border-radius: 20px; padding-inline: 12px; }
+  .catalog-section h3 { padding-inline: 12px; }
   .catalog-row { grid-template-columns: 32px minmax(0, 1fr) 22px; gap: 8px; padding-inline: 12px; }
 }
 </style>
