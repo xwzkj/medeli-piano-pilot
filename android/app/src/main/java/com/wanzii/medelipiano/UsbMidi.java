@@ -1,4 +1,4 @@
-package com.medeli.pianopilot;
+package com.wanzii.medelipiano;
 
 import android.app.Activity;
 import android.media.midi.MidiDevice;

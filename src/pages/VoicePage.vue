@@ -123,10 +123,8 @@ const labelFor = voice => voice?.name_zh || voice?.name_en || '未选择音色'
 .stage-image { position:absolute; z-index:-1; inset:0 0 0 33%; display:flex; align-items:center; justify-content:center; overflow:hidden; color:var(--palette-hero-tint, #afc1af); background:var(--palette-primary-hover, #365545); }
 .stage-image.has-art::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,var(--palette-hero-surface, #213e37),rgba(var(--palette-hero-rgb, 33, 62, 55), .35) 36%,transparent 70%); }
 .stage-image img { position:absolute; inset:0; display:block; height:100%; width:100%; max-width:none; object-fit:cover; object-position:center 40%; filter:saturate(.66); }
-/* Some original images have transparent outer rows. Crop them inside the banner. */
-@media (max-width: 560px) {
-  .stage-image img { transform: scale(1.14); }
-}
+/* Original artwork has transparent borders on every side; crop at all viewport widths. */
+.stage-image img { transform:scale(1.14); }
 .stage-info { padding:25px 30px; position:relative; z-index:1; max-width:72%; }.stage-kicker { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--palette-hero-tint, #d2e4d1); font-weight:600; }.stage-kicker i { width:6px; height:6px; background:var(--palette-hero-accent, #b1d4ac); border-radius:50%; }
 .stage-info h2 { margin:12px 0 3px; color:var(--palette-on-dark, #fffdf4); font-size:clamp(25px,3vw,36px); line-height:1.25; letter-spacing:-.04em; }.stage-info p { margin:0; color:var(--palette-hero-tint, #dce4d7); font-size:14px; letter-spacing:.025em; }
 .edit-button { margin-top:18px; padding:8px 14px; font-size:13px; border:0; font-weight:600; gap:7px; color:var(--palette-on-secondary-container, #263e2e); background:var(--palette-secondary-container, #e2ecd8); border-radius:100px; }.edit-button:hover { background:var(--surface-container-lowest); }

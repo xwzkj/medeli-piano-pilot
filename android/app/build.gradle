@@ -26,11 +26,11 @@ def buildPianoWeb = tasks.register('buildPianoWeb', Exec) {
 }
 
 android {
-    namespace 'com.medeli.pianopilot'
+    namespace 'com.wanzii.medelipiano'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.medeli.pianopilot'
+        applicationId 'com.wanzii.medelipiano'
         minSdk 23
         targetSdk 36
         versionCode 1

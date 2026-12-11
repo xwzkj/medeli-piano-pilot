@@ -1,4 +1,4 @@
-package com.medeli.pianopilot;
+package com.wanzii.medelipiano;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
